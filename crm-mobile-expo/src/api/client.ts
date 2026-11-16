@@ -11,6 +11,7 @@ import {
   clearTokens,
 } from '@/storage/secureStorage';
 
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 import type { AuthTokens, DuplicateMatch } from '@/types';
@@ -72,10 +73,19 @@ export function webApiUrl(configured: string, pageHost: string | undefined): str
   }
 }
 
+/**
+ * Phone in development (Expo Go / dev build): the app was loaded from
+ * this computer's dev server, so that host is where the backend is too.
+ * Using it keeps sign-in working when the computer's Wi-Fi address
+ * changes and .env still has the old one. A tunnel or a public API URL
+ * is not a private host, so it is left untouched.
+ */
+const DEV_SERVER_HOST = __DEV__ ? Constants.expoConfig?.hostUri?.split(':')[0] : undefined;
+
 export const BASE_URL =
   Platform.OS === 'web'
     ? webApiUrl(CONFIGURED_URL, typeof window !== 'undefined' ? window.location?.hostname : undefined)
-    : CONFIGURED_URL;
+    : webApiUrl(CONFIGURED_URL, DEV_SERVER_HOST);
 
 /**
  * ============================================================
@@ -609,7 +619,8 @@ export function getApiErrorMessage(
     }
 
     if (!error.response) {
-      return 'Cannot reach the server. Check your connection.';
+      // Name the address: on a phone this is nearly always "backend not running" or "different Wi-Fi".
+      return `Cannot reach the server at ${BASE_URL.replace(/\/api\/v1$/, '')}. Check that the backend is running and this device is on the same Wi-Fi as the computer.`;
     }
   }
 

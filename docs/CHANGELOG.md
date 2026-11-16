@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.2 — 2026-11-16 — Phone sign-in finds the backend by itself
+
+### Fixed
+- **Sign-in from a phone (Expo Go) failed while the browser worked.** The phone used the fixed address in `.env`, which is wrong as soon as the computer's Wi-Fi address changes. In development the app now takes the backend address from the computer it was loaded from (the one whose QR code you scanned), so no edit of `.env` is needed. A public or tunnel address is left as it is.
+- When the server cannot be reached, sign-in now says so and names the address ("Cannot reach the server at http://…:4000. Check that the backend is running and this device is on the same Wi-Fi as the computer.") instead of "Login failed".
+
+### Checked
+- Backend 132 passed, app 104 passed, ESLint clean. Sign-in over the computer's network address returns 200; the Windows Firewall rule for Node allows it on this network.
+
 ## 1.5.1 — 2026-11-16 — Today's sales data, Employee layout, invoice numbering fix
 
 ### Fixed

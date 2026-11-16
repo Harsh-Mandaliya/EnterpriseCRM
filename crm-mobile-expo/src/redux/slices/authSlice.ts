@@ -5,6 +5,7 @@ import {
 } from '@reduxjs/toolkit';
 
 import * as authApi from '@/api/auth.api';
+import { getApiErrorMessage } from '@/api/client';
 
 import {
   saveTokens,
@@ -143,8 +144,7 @@ export const login = createAsyncThunk(
       await clearTokens();
 
       return rejectWithValue(
-        err?.response?.data?.error ??
-          'Login failed',
+        getApiErrorMessage(err, 'Login failed'),
       );
     }
   },
@@ -199,8 +199,7 @@ export const register = createAsyncThunk(
       await clearTokens();
 
       return rejectWithValue(
-        err?.response?.data?.error ??
-          'Registration failed',
+        getApiErrorMessage(err, 'Registration failed'),
       );
     }
   },
