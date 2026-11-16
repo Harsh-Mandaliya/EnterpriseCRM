@@ -1,3 +1,4 @@
+import { RoleWorkspace } from '@/screens/dashboard/RoleWorkspace';
 import {
   useCallback,
   useEffect,
@@ -225,51 +226,6 @@ function KpiCard({
    QUICK ACTION
 ============================================================ */
 
-function QuickAction({
-  title,
-  icon,
-  iconColor,
-  background,
-  onPress,
-}: {
-  title: string;
-  icon: string;
-  iconColor: string;
-  background: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.quickAction,
-        pressed && styles.pressed,
-      ]}
-    >
-      <View
-        style={[
-          styles.quickIcon,
-          {
-            backgroundColor: background,
-          },
-        ]}
-      >
-        <Icon
-          symbol={icon}
-          size={18}
-          color={iconColor}
-        />
-      </View>
-
-      <Text
-        style={styles.quickTitle}
-        numberOfLines={1}
-      >
-        {title}
-      </Text>
-    </Pressable>
-  );
-}
 
 /* ============================================================
    PERFORMANCE ITEM
@@ -618,77 +574,8 @@ export function ManagerDashboardScreen({
             QUICK ACCESS
         ==================================================== */}
 
-        <SectionHeader title="Manager access" />
-
-        <View style={styles.quickGrid}>
-
-          <QuickAction
-            title="Leads"
-            icon="↗"
-            iconColor={COLORS.primary}
-            background={COLORS.primaryLight}
-            onPress={() =>
-              navigation.navigate('LeadList')
-            }
-          />
-
-          <QuickAction
-            title="Deals"
-            icon="◆"
-            iconColor={COLORS.purple}
-            background={COLORS.purpleLight}
-            onPress={() =>
-              navigation.navigate(
-                'OpportunitiesBoard',
-              )
-            }
-          />
-
-          <QuickAction
-            title="Tasks"
-            icon="✓"
-            iconColor={COLORS.orange}
-            background={COLORS.orangeLight}
-            onPress={() =>
-              navigation.navigate('Activities')
-            }
-          />
-
-          <QuickAction
-            title="Customers"
-            icon="♙"
-            iconColor={COLORS.green}
-            background={COLORS.greenLight}
-            onPress={() =>
-              navigation.navigate(
-                'CustomerList',
-              )
-            }
-          />
-
-          <QuickAction
-            title="Calendar"
-            icon="□"
-            iconColor={COLORS.primary}
-            background={COLORS.primaryLight}
-            onPress={() =>
-              navigation.navigate('Calendar')
-            }
-          />
-
-          <QuickAction
-            title="Alerts"
-            icon="!"
-            iconColor={COLORS.red}
-            background={COLORS.redLight}
-            onPress={() =>
-              navigation.navigate(
-                'NotificationList',
-              )
-            }
-          />
-
-        </View>
+        {/* The role's core components, in one shared format (RoleWorkspace). */}
+        <RoleWorkspace navigation={navigation} />
 
         {/* ====================================================
             SALES PERFORMANCE
@@ -1298,41 +1185,6 @@ const styles = createThemedStyles(() => StyleSheet.create({
   /* ==========================================================
      QUICK ACCESS
   ========================================================== */
-
-  quickGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    marginBottom: 21,
-  },
-
-  quickAction: {
-    width: '31.5%',
-    minHeight: 76,
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 9,
-    paddingHorizontal: 5,
-  },
-
-  quickIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 6,
-  },
-
-  quickTitle: {
-    color: COLORS.text,
-    fontSize: 11,
-    fontWeight: '600',
-  },
 
   /* ==========================================================
      SALES

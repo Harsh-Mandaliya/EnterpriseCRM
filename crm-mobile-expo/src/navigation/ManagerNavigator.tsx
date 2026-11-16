@@ -8,6 +8,10 @@ import { PipelineScreen } from '@/screens/pipeline/PipelineScreen';
 import { AnalyticsScreen } from '@/screens/analytics/AnalyticsScreen';
 import { TeamActivityScreen } from '@/screens/team/TeamActivityScreen';
 import { AccountDetailsScreen } from '@/screens/settings/AccountDetailsScreen';
+import { AttendanceScreen } from '@/screens/attendance/AttendanceScreen';
+import { DocumentsScreen } from '@/screens/documents/DocumentsScreen';
+import { QuotationsScreen } from '@/screens/quotations/QuotationsScreen';
+import { TargetsScreen } from '@/screens/targets/TargetsScreen';
 import { ChangePasswordScreen } from '@/screens/settings/ChangePasswordScreen';
 import { InvoiceDetailScreen } from '@/screens/invoices/InvoiceDetailScreen';
 
@@ -447,6 +451,10 @@ export function ManagerNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen name="AccountDetails" component={AccountDetailsScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Attendance" component={AttendanceScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Documents" component={DocumentsScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Quotations" component={QuotationsScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Targets" component={TargetsScreen} options={{ headerShown: false }} />
       <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ headerShown: false }} />
       <Stack.Screen
         name="TeamActivity"

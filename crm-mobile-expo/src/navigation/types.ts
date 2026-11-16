@@ -63,6 +63,8 @@ export type AppStackParamList = {
     | {
         customerId?: string;
         customerName?: string;
+        /** true = the same form creates a quotation instead. */
+        quotation?: boolean;
       }
     | undefined;
 
@@ -100,5 +102,11 @@ export type AppStackParamList = {
   CompanyBilling: undefined;
   /* v1.5 — every role */
   AccountDetails: undefined;
+  /* v1.6 */
+  Attendance: { tab?: 'me' | 'team' | 'approvals' } | undefined;
+  Quotations: { tab?: 'quotes' | 'orders' } | undefined;
+  Targets: undefined;
+  Documents: undefined;
+  RolesPermissions: undefined;
   ChangePassword: undefined;
 };

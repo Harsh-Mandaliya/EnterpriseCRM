@@ -4,6 +4,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 
 import { createInvoice } from '@/api/invoices.api';
+import { createQuotation } from '@/api/work.api';
 import { FormScreen, FormSection } from '@/components/form/FormScreen';
 import { ChoiceField, DateField, FieldShell, InputField, PickerField, StepperField } from '@/components/form/fields';
 import { AnimatedNumber } from '@/components/motion/AnimatedNumber';
@@ -58,6 +59,8 @@ export function InvoiceFormScreen({ navigation, route }: Props) {
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
   const fixedCustomer = route.params?.customerId ?? null;
+  // Same form, different document: a quotation has "valid until" instead of "due".
+  const quotation = route.params?.quotation === true;
   const customers = usePickerData('customers', !fixedCustomer);
   const products = usePickerData('products');
   const [lines, setLines] = useState<LineDraft[]>([emptyLine()]);
@@ -110,7 +113,7 @@ export function InvoiceFormScreen({ navigation, route }: Props) {
     setLinesTouched(true);
     if (!linesValid) throw new Error('Fix the highlighted line items.');
     const due = v.dueDate!;
-    await createInvoice({
+    const common = {
       customerId: v.customerId!,
       lineItems: lines.map(l => ({
         productId: l.productId ?? undefined,
@@ -119,17 +122,19 @@ export function InvoiceFormScreen({ navigation, route }: Props) {
         unitPrice: parseMoney(l.unitPrice),
       })),
       taxRate: Number(v.taxRate),
-      dueDate: new Date(due.getFullYear(), due.getMonth(), due.getDate(), 12).toISOString(),
       notes: v.notes.trim() || undefined,
-    });
+    };
+    const date = new Date(due.getFullYear(), due.getMonth(), due.getDate(), 12).toISOString();
+    if (quotation) await createQuotation({ ...common, validUntil: date });
+    else await createInvoice({ ...common, dueDate: date });
     navigation.goBack();
-  }, "Couldn't create the invoice.");
+  }, quotation ? "Couldn't create the quotation." : "Couldn't create the invoice.");
 
   return (
     <FormScreen
-      title="New invoice"
-      subtitle={route.params?.customerName ? `For ${route.params.customerName}` : 'Bill a customer'}
-      icon="receipt-outline"
+      title={quotation ? 'New quotation' : 'New invoice'}
+      subtitle={route.params?.customerName ? `For ${route.params.customerName}` : quotation ? 'Quote a customer' : 'Bill a customer'}
+      icon={quotation ? 'document-text-outline' : 'receipt-outline'}
       onBack={navigation.goBack}
       onSecondary={navigation.goBack}
       submitLabel={`Create · ${money(totals.total)}`}
@@ -239,7 +244,7 @@ export function InvoiceFormScreen({ navigation, route }: Props) {
           hint="A single rate for the whole invoice. Check your GST obligations with your accountant."
         />
         <DateField
-          label="Due date"
+          label={quotation ? 'Valid until' : 'Due date'}
           required
           value={values.dueDate}
           onChange={v => setField('dueDate', v)}

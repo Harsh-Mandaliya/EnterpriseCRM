@@ -5,6 +5,8 @@ import { AiCenterScreen } from '@/screens/ai/AiCenterScreen';
 import { ReportsScreen } from '@/screens/reports/ReportsScreen';
 import { TeamActivityScreen } from '@/screens/team/TeamActivityScreen';
 import { AccountDetailsScreen } from '@/screens/settings/AccountDetailsScreen';
+import { AttendanceScreen } from '@/screens/attendance/AttendanceScreen';
+import { DocumentsScreen } from '@/screens/documents/DocumentsScreen';
 import { ChangePasswordScreen } from '@/screens/settings/ChangePasswordScreen';
 
 import type { AppStackParamList } from '@/navigation/types';
@@ -18,6 +20,9 @@ import {
 } from '@/screens/dashboard/EmployeeDashboardScreen';
 
 import { ProductListScreen } from '@/screens/products/ProductListScreen';
+import { CustomerListScreen } from '@/screens/customers/CustomerListScreen';
+import { CustomerDetailScreen } from '@/screens/customers/CustomerDetailScreen';
+import { InvoiceDetailScreen } from '@/screens/invoices/InvoiceDetailScreen';
 
 import { ActivitiesScreen } from '@/screens/activities/ActivitiesScreen';
 
@@ -153,6 +158,11 @@ export function EmployeeNavigator() {
 
       {/* v1.4 */}
       <Stack.Screen name="AccountDetails" component={AccountDetailsScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="CustomerList" component={CustomerListScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="CustomerDetail" component={CustomerDetailScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="InvoiceDetail" component={InvoiceDetailScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Attendance" component={AttendanceScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Documents" component={DocumentsScreen} options={{ headerShown: false }} />
       <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ headerShown: false }} />
       <Stack.Screen
         name="TeamActivity"

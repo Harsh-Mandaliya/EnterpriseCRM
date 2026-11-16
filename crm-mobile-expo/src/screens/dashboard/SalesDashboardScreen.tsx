@@ -1,3 +1,4 @@
+import { RoleWorkspace } from '@/screens/dashboard/RoleWorkspace';
 import {
   useCallback,
   useEffect,
@@ -216,68 +217,6 @@ function StatCard({
    QUICK ACTION
 ============================================================ */
 
-function QuickAction({
-  title,
-  subtitle,
-  icon,
-  color,
-  background,
-  onPress,
-}: {
-  title: string;
-  subtitle: string;
-  icon: string;
-  color: string;
-  background: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.quickAction,
-        pressed && styles.pressed,
-      ]}
-    >
-
-      <View
-        style={[
-          styles.quickIcon,
-          {
-            backgroundColor:
-              background,
-          },
-        ]}
-      >
-        <Text
-          style={[
-            styles.quickIconText,
-            {
-              color,
-            },
-          ]}
-        >
-          {icon}
-        </Text>
-      </View>
-
-      <Text
-        style={styles.quickTitle}
-        numberOfLines={1}
-      >
-        {title}
-      </Text>
-
-      <Text
-        style={styles.quickSubtitle}
-        numberOfLines={1}
-      >
-        {subtitle}
-      </Text>
-
-    </Pressable>
-  );
-}
 
 
 /* ============================================================
@@ -1039,131 +978,8 @@ export function SalesDashboardScreen({
             QUICK ACTIONS
         ==================================================== */}
 
-        <View
-          style={
-            styles.sectionHeader
-          }
-        >
-
-          <Text
-            style={
-              styles.sectionTitle
-            }
-          >
-            Quick Actions
-          </Text>
-
-        </View>
-
-        <View
-          style={
-            styles.quickGrid
-          }
-        >
-
-          <QuickAction
-            title="Leads"
-            subtitle="Follow up"
-            icon="↗"
-            color={
-              COLORS.primary
-            }
-            background={
-              COLORS.primarySoft
-            }
-            onPress={() =>
-              navigation.navigate(
-                'LeadList',
-              )
-            }
-          />
-
-          <QuickAction
-            title="Deals"
-            subtitle="Close deals"
-            icon="◆"
-            color={
-              COLORS.purple
-            }
-            background={
-              COLORS.purpleSoft
-            }
-            onPress={() =>
-              navigation.navigate(
-                'OpportunitiesBoard',
-              )
-            }
-          />
-
-          <QuickAction
-            title="Tasks"
-            subtitle="My work"
-            icon="✓"
-            color={
-              COLORS.orange
-            }
-            background={
-              COLORS.orangeSoft
-            }
-            onPress={() =>
-              navigation.navigate(
-                'Activities',
-              )
-            }
-          />
-
-          <QuickAction
-            title="Customers"
-            subtitle="My clients"
-            icon="♙"
-            color={
-              COLORS.green
-            }
-            background={
-              COLORS.greenSoft
-            }
-            onPress={() =>
-              navigation.navigate(
-                'CustomerList',
-              )
-            }
-          />
-
-          <QuickAction
-            title="Calendar"
-            subtitle="Meetings"
-            icon="□"
-            color={
-              COLORS.primary
-            }
-            background={
-              COLORS.primarySoft
-            }
-            onPress={() =>
-              navigation.navigate(
-                'Calendar',
-              )
-            }
-          />
-
-          <QuickAction
-            title="AI Assistant"
-            subtitle="Sales help"
-            icon="✦"
-            color={
-              COLORS.purple
-            }
-            background={
-              COLORS.purpleSoft
-            }
-            onPress={() =>
-              navigation.navigate(
-                'AiCenter',
-              )
-            }
-          />
-
-        </View>
+        {/* The role's core components, in one shared format (RoleWorkspace). */}
+        <RoleWorkspace navigation={navigation} />
 
 
         {/* ====================================================
@@ -2216,64 +2032,6 @@ const styles =
     /* ========================================================
        QUICK ACTIONS
     ======================================================== */
-
-    quickGrid: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      justifyContent:
-        'space-between',
-      marginBottom: 18,
-    },
-
-    quickAction: {
-      width: '31.5%',
-      minHeight: 82,
-      backgroundColor:
-        COLORS.surface,
-      borderWidth: 1,
-      borderColor:
-        COLORS.border,
-      borderRadius: 13,
-      alignItems: 'center',
-      justifyContent:
-        'center',
-      paddingHorizontal: 4,
-      marginBottom: 8,
-    },
-
-    quickIcon: {
-      width: 32,
-      height: 32,
-      borderRadius: 9,
-      alignItems: 'center',
-      justifyContent:
-        'center',
-      marginBottom: 5,
-    },
-
-    quickIconText: {
-      fontSize: 15,
-      lineHeight: 19,
-      fontWeight: '800',
-    },
-
-    quickTitle: {
-      maxWidth: '90%',
-      color: COLORS.text,
-      fontSize: 9,
-      lineHeight: 12,
-      fontWeight: '700',
-      textAlign: 'center',
-    },
-
-    quickSubtitle: {
-      maxWidth: '90%',
-      color: COLORS.muted,
-      fontSize: 7,
-      lineHeight: 10,
-      marginTop: 1,
-      textAlign: 'center',
-    },
 
 
     /* ========================================================

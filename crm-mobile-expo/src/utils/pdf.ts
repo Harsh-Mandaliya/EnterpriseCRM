@@ -189,6 +189,62 @@ export function invoiceHtml(input: { invoice: Invoice; payments: Payment[]; comp
   return shell(`Invoice ${invoice.invoiceNumber}`, accent, body);
 }
 
+/* ---------------- quotation / sales order ---------------- */
+
+/** One template for both: an accepted quotation prints as the sales order. */
+export function quotationHtml(input: {
+  quotation: {
+    number: string;
+    orderNumber: string | null;
+    customer?: { name: string; address?: string | null; phone?: string | null; email?: string | null; gstin?: string | null };
+    lineItems: { description: string; quantity: number; unitPrice: number }[];
+    taxRate: number;
+    subtotal: number;
+    tax: number;
+    total: number;
+    validUntil: string;
+    acceptedAt: string | null;
+    createdAt: string;
+    notes: string | null;
+  };
+  company: PdfCompany;
+}): string {
+  const { quotation: q, company } = input;
+  const order = Boolean(q.orderNumber);
+  const c = q.customer;
+  const rows = q.lineItems
+    .map(
+      (li, i) => `<tr><td class="c">${i + 1}</td><td>${escapeHtml(li.description)}</td><td class="r">${li.quantity}</td>
+        <td class="r">${inr(li.unitPrice)}</td><td class="r">${inr(li.quantity * li.unitPrice)}</td></tr>`,
+    )
+    .join('');
+  const body = `
+  <div class="top">${companyBlock(company)}
+    <div class="doc-title"><h1>${order ? 'SALES ORDER' : 'QUOTATION'}</h1><div><b>${escapeHtml(order ? q.orderNumber : q.number)}</b></div>
+      ${order ? `<div class="muted small">Against quotation ${escapeHtml(q.number)}</div><div class="muted small">Confirmed ${longDate(q.acceptedAt ?? q.createdAt)}</div>` : `<div class="muted small">Date ${longDate(q.createdAt)}</div><div class="muted small">Valid until ${longDate(q.validUntil)}</div>`}</div>
+  </div>
+  <div class="grid2">
+    <div class="box"><h3>${order ? 'Ordered by' : 'Prepared for'}</h3><div class="name">${escapeHtml(c?.name ?? 'Customer')}</div>
+      ${c?.address ? `<div>${escapeHtml(c.address)}</div>` : ''}
+      ${c?.phone ? `<div class="muted small">Phone: ${escapeHtml(c.phone)}</div>` : ''}
+      ${c?.email ? `<div class="muted small">E-mail: ${escapeHtml(c.email)}</div>` : ''}
+      ${c?.gstin ? `<div class="muted small">GSTIN: ${escapeHtml(c.gstin)}</div>` : ''}</div>
+    <div class="box"><h3>From</h3><div class="name">${escapeHtml(company.billing?.legalName || company.name)}</div>
+      ${company.billing?.gstin ? `<div class="muted small">GSTIN: ${escapeHtml(company.billing.gstin)}</div>` : ''}
+      <div class="muted small">${order ? 'Order value' : 'Quoted value'}: <b>${inr(q.total)}</b></div></div>
+  </div>
+  <table><tr><th class="c" style="width:32px">#</th><th>Item / description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr>${rows}</table>
+  <table class="totals">
+    <tr><td>Subtotal</td><td class="r">${inr(q.subtotal)}</td></tr>
+    <tr><td>GST (${q.taxRate}%)</td><td class="r">${inr(q.tax)}</td></tr>
+    <tr class="grand"><td>Total</td><td class="r">${inr(q.total)}</td></tr>
+  </table>
+  <div class="words"><b>Amount in words:</b> ${escapeHtml(amountInWords(q.total))}</div>
+  ${q.notes ? `<div class="section"><h2>Terms and notes</h2><div>${escapeHtml(q.notes)}</div></div>` : ''}
+  ${footer(company)}`;
+  return shell(`${order ? 'Sales order' : 'Quotation'} ${order ? q.orderNumber : q.number}`, company.primaryColor ?? '#2563EB', body);
+}
+
 /* ---------------- payment receipt ---------------- */
 
 export function receiptHtml(input: {

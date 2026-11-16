@@ -20,6 +20,7 @@ import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
 import { useResponsive } from '@/hooks/useResponsive';
 import type { AppStackParamList } from '@/navigation/types';
 import { bucketOf, completionTiming } from '@/screens/activities/ActivitiesScreen';
+import { RoleWorkspace } from '@/screens/dashboard/RoleWorkspace';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { Theme } from '@/theme/types';
 import type { Activity, CalendarEvent } from '@/types';
@@ -215,17 +216,6 @@ export function EmployeeDashboardScreen({ navigation }: Props) {
     );
   }
 
-  const tones = [theme.colors.primary, theme.colors.info, theme.colors.danger, theme.colors.success, theme.colors.accent, theme.colors.warning, theme.colors.info, theme.colors.primary];
-  const links: { label: string; hint: string; icon: IconName; onPress: () => void }[] = [
-    { label: 'My tasks', hint: `${stats.open} open`, icon: 'checkbox-outline', onPress: () => navigation.navigate('Activities') },
-    { label: 'Calendar', hint: 'Meetings & deadlines', icon: 'calendar-outline', onPress: () => navigation.navigate('Calendar') },
-    { label: 'Alerts', hint: 'What needs attention', icon: 'notifications-outline', onPress: () => navigation.navigate('NotificationList') },
-    { label: 'Products', hint: 'Price list & stock', icon: 'cube-outline', onPress: () => navigation.navigate('ProductList') },
-    { label: 'My team', hint: 'Who I work with', icon: 'people-outline', onPress: () => navigation.navigate('Teams') },
-    { label: 'My activity', hint: 'What I have done', icon: 'time-outline', onPress: () => navigation.navigate('TeamActivity') },
-    { label: 'Reports', hint: 'My numbers as PDF', icon: 'bar-chart-outline', onPress: () => navigation.navigate('Reports') },
-    { label: 'Account', hint: 'Details & password', icon: 'person-circle-outline', onPress: () => navigation.navigate('AccountDetails') },
-  ];
 
   return (
     <View style={styles.screen}>
@@ -358,20 +348,7 @@ export function EmployeeDashboardScreen({ navigation }: Props) {
 
         </ResponsiveGrid>
 
-        <Text style={styles.section}>Quick access</Text>
-        <View style={styles.links}>
-          {links.map((link, i) => (
-            <PressableScale key={link.label} onPress={link.onPress} accessibilityRole="button" accessibilityLabel={link.label} style={[styles.link, { flexBasis: layout.kpiColumns === 4 ? '23%' : '47%' }]}>
-              <View style={[styles.linkIcon, { backgroundColor: `${tones[i % tones.length]}1F` }]}>
-                <Ionicons name={link.icon} size={18} color={tones[i % tones.length]} />
-              </View>
-              <Text style={styles.linkLabel}>{link.label}</Text>
-              <Text style={styles.linkHint} numberOfLines={1}>
-                {link.hint}
-              </Text>
-            </PressableScale>
-          ))}
-        </View>
+        <RoleWorkspace navigation={navigation} />
       </ScrollView>
     </View>
   );
@@ -405,10 +382,5 @@ function makeStyles(theme: Theme) {
     doneBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 99, backgroundColor: theme.colors.successSoft },
     doneText: { color: theme.colors.success, fontSize: 12, fontWeight: '800' },
     section: { color: theme.colors.textMuted, fontSize: 12, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase', marginTop: 18, marginBottom: 10 },
-    links: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-    link: { flexGrow: 1, minWidth: 150, backgroundColor: theme.colors.surface, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, padding: 12 },
-    linkIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
-    linkLabel: { color: theme.colors.text, fontSize: 14, fontWeight: '800' },
-    linkHint: { color: theme.colors.textMuted, fontSize: 11, marginTop: 2 },
   });
 }
