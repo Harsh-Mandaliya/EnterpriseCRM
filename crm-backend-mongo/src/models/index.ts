@@ -22,3 +22,4 @@ export type { NotificationType } from '@/models/Notification.model';
 export { PasswordResetToken } from '@/models/PasswordResetToken.model';
 export { AuditLog } from '@/models/AuditLog.model';
 export { Team } from '@/models/Team.model';
+export { Attendance, LeaveRequest, Quotation, SalesTarget } from '@/models/Work.model';

@@ -44,6 +44,9 @@ import aiRoutes from '@/modules/ai/ai.routes';
 import companyRoutes from '@/modules/company/company.routes';
 
 import teamsRoutes from '@/modules/teams/teams.routes';
+import attendanceRoutes from '@/modules/attendance/attendance.routes';
+import quotationsRoutes from '@/modules/quotations/quotations.routes';
+import targetsRoutes from '@/modules/targets/targets.routes';
 
 /* ============================================================
    APP
@@ -216,6 +219,11 @@ app.use(
   '/api/v1/teams',
   teamsRoutes,
 );
+
+/* v1.6 */
+app.use('/api/v1/attendance', attendanceRoutes);
+app.use('/api/v1/quotations', quotationsRoutes);
+app.use('/api/v1/targets', targetsRoutes);
 
 /* ============================================================
    404 HANDLER
