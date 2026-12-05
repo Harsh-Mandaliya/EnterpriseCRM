@@ -20,6 +20,7 @@ import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
 import { useResponsive } from '@/hooks/useResponsive';
 import type { AppStackParamList } from '@/navigation/types';
 import { bucketOf, completionTiming } from '@/screens/activities/ActivitiesScreen';
+import { greeting } from '@/screens/dashboard/DashboardKit';
 import { RoleWorkspace } from '@/screens/dashboard/RoleWorkspace';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { Theme } from '@/theme/types';
@@ -191,8 +192,8 @@ export function EmployeeDashboardScreen({ navigation }: Props) {
 
   const header = (
     <HeroHeader
-      title={`Hi, ${me?.name?.split(' ')[0] ?? 'there'}`}
-      subtitle={`${me?.jobTitle || 'Employee'} · ${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}`}
+      title={`${greeting()}, ${me?.name?.split(' ')[0] ?? 'there'}`}
+      subtitle={`${me?.jobTitle || 'Employee'} · ${me?.company?.name ?? ''} · ${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}`}
       icon="briefcase-outline"
       right={
         <View style={styles.headerBtns}>

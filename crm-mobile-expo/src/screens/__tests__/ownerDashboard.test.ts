@@ -28,3 +28,21 @@ describe('owner dashboard', () => {
     expect(greeting(new Date(2026, 0, 1, 20))).toBe('Good evening');
   });
 });
+
+import { wonByCustomer } from '@/screens/dashboard/SalesDashboardScreen';
+
+describe('sales dashboard', () => {
+  it('ranks customers by the value of won deals only', () => {
+    const deals = [
+      { stage: 'WON', amount: 100, customer: { id: 'a', name: 'A' } },
+      { stage: 'WON', amount: 300, customer: { id: 'b', name: 'B' } },
+      { stage: 'WON', amount: 250, customer: { id: 'a', name: 'A' } },
+      { stage: 'PROPOSAL', amount: 9999, customer: { id: 'c', name: 'C' } },
+      { stage: 'WON', amount: 50, customer: null },
+    ];
+    expect(wonByCustomer(deals)).toEqual([
+      { id: 'a', name: 'A', value: 350 },
+      { id: 'b', name: 'B', value: 300 },
+    ]);
+  });
+});

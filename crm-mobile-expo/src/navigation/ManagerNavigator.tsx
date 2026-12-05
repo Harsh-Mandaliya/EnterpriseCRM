@@ -166,7 +166,7 @@ export function ManagerNavigator() {
         options={{
           title:
             'Manager Dashboard',
-          headerShown: true,
+          headerShown: false,
         }}
       />
 

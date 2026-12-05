@@ -203,7 +203,7 @@ export function OwnerNavigator() {
         component={ManagerDashboardScreen}
         options={{
           title: 'Manager Dashboard',
-          headerShown: true,
+          headerShown: false,
         }}
       />
 
