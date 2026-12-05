@@ -188,7 +188,8 @@ export function OwnerNavigator() {
         component={DashboardScreen}
         options={{
           title: 'Dashboard',
-          headerShown: true,
+          // The screen draws its own header.
+          headerShown: false,
         }}
       />
 

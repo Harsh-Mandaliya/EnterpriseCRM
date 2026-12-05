@@ -293,6 +293,90 @@ async function seedToday(x: Extra, tokens: Record<Key, string>) {
 }
 
 /* ============================================================
+   v1.6 MODULES: attendance, leave, quotations / orders, targets
+   (once per company; the first quotation is the marker)
+============================================================ */
+
+async function seedWork(x: Extra, tokens: Record<Key, string>) {
+  if (list(await call('GET', '/quotations', tokens.owner)).length > 0) {
+    console.log('  attendance / quotations / targets: already present');
+    return;
+  }
+  const keys = Object.keys(x.logins) as Key[];
+  const ids = {} as Record<Key, string>;
+  for (const k of keys) ids[k] = (await call('GET', '/auth/me', tokens[k])).id;
+  const companyId = (await call('GET', '/auth/me', tokens.owner)).companyId as string;
+  const day = (n: number) => days(n).slice(0, 10);
+
+  // Sales targets for this month: the manager for the team rep, the owner for the rest.
+  const month = new Date().toISOString().slice(0, 7);
+  await call('PUT', '/targets', tokens.manager, { userId: ids.sales, month, amount: 600000 });
+  await call('PUT', '/targets', tokens.owner, { userId: ids.sales2, month, amount: 500000 });
+  await call('PUT', '/targets', tokens.owner, { userId: ids.manager, month, amount: 400000 });
+
+  // Quotations in every state; accepted ones are sales orders, one is already invoiced.
+  const products = list(await call('GET', '/products', tokens.owner));
+  const quote = async (by: Key, n: number, state: 'DRAFT' | 'SENT' | 'ACCEPTED' | 'REJECTED' | 'INVOICED') => {
+    const customers = list(await call('GET', '/customers?limit=50', tokens[by]));
+    const p = products[n % products.length];
+    const q = await call('POST', '/quotations', tokens[by], {
+      customerId: customers[n % customers.length].id,
+      lineItems: [{ productId: p.id, description: p.name, quantity: 5 + n * 3, unitPrice: p.price }],
+      taxRate: [5, 12, 18][n % 3],
+      validUntil: days(10 + n),
+      notes: 'Prices valid for the period shown. Delivery within 7 working days of order.',
+    });
+    if (state === 'DRAFT') return;
+    await call('PATCH', `/quotations/${q.id}/status`, tokens[by], { status: 'SENT' });
+    if (state === 'SENT') return;
+    await call('PATCH', `/quotations/${q.id}/status`, tokens[by], { status: state === 'REJECTED' ? 'REJECTED' : 'ACCEPTED' });
+    if (state === 'INVOICED') await call('POST', `/quotations/${q.id}/invoice`, tokens[by], {});
+  };
+  const plan: [Key, 'DRAFT' | 'SENT' | 'ACCEPTED' | 'REJECTED' | 'INVOICED'][] = [
+    ['sales', 'DRAFT'], ['sales', 'SENT'], ['sales', 'ACCEPTED'], ['sales', 'INVOICED'],
+    ['sales2', 'SENT'], ['sales2', 'ACCEPTED'], ['sales2', 'REJECTED'], ['manager', 'SENT'], ['manager', 'ACCEPTED'],
+  ];
+  for (const [n, [by, state]] of plan.entries()) await quote(by, n, state);
+
+  // Leave: one approved by the manager, the rest waiting for a decision.
+  const approved = await call('POST', '/attendance/leave', tokens.employee, { fromDate: day(9), toDate: day(10), reason: 'Family function out of town' });
+  await call('PATCH', `/attendance/leave/${approved.id}`, tokens.manager, { status: 'APPROVED', note: 'Approved — hand over the dispatch list first' });
+  await call('POST', '/attendance/leave', tokens.employee, { fromDate: day(20), toDate: day(20), reason: 'Bank work' });
+  await call('POST', '/attendance/leave', tokens.sales, { fromDate: day(5), toDate: day(6), reason: 'Cousin’s wedding' });
+  await call('POST', '/attendance/leave', tokens.sales2, { fromDate: day(3), toDate: day(3), reason: 'Medical check-up' });
+  await call('POST', '/attendance/leave', tokens.manager, { fromDate: day(14), toDate: day(15), reason: 'Personal travel' });
+
+  // "Assigned customers": the manager shares two team customers with the employee (view only).
+  for (const c of list(await call('GET', '/customers?limit=50', tokens.manager)).slice(0, 2)) {
+    await call('PATCH', `/customers/${c.id}`, tokens.manager, { sharedWithIds: [ids.employee] });
+  }
+
+  // Today: most people are in (the second rep and the owner have not checked in yet).
+  for (const k of ['admin', 'manager', 'sales', 'employee'] as Key[]) await call('POST', '/attendance/check-in', tokens[k], {});
+
+  // The API only records "today", so the last two weeks are written directly
+  // (weekdays only; a half day and a missed day here and there so it looks real).
+  const rows = [];
+  for (let back = 1; back <= 14; back++) {
+    const date = new Date();
+    date.setDate(date.getDate() - back);
+    if (date.getDay() === 0) continue; // Sunday
+    for (const [i, k] of keys.entries()) {
+      if ((back + i) % 9 === 0) continue; // absent
+      const half = (back + i) % 7 === 0;
+      const inAt = new Date(date);
+      inAt.setHours(9, 20 + ((back * 7 + i * 11) % 35), 0, 0);
+      const outAt = new Date(date);
+      outAt.setHours(half ? 13 : 18, 5 + ((back * 5 + i * 3) % 40), 0, 0);
+      rows.push({ companyId: new Types.ObjectId(companyId), userId: new Types.ObjectId(ids[k]), date: date.toLocaleDateString('en-CA'), status: half ? 'HALF_DAY' : 'PRESENT', checkInAt: inAt, checkOutAt: outAt, note: null, createdAt: inAt, updatedAt: outAt });
+    }
+  }
+  await mongoose.connection.db!.collection('attendances').insertMany(rows, { ordered: false }).catch(() => undefined);
+
+  console.log(`  targets: 3 · quotations: ${plan.length} (4 sales orders, 1 of them invoiced) · leave requests: 5 (1 approved) · attendance: today + ${rows.length} past records`);
+}
+
+/* ============================================================
    ONE COMPANY
 ============================================================ */
 
@@ -313,6 +397,7 @@ async function seedMore(x: Extra, n: number) {
   }
 
   await seedToday(x, tokens);
+  await seedWork(x, tokens);
 
   const existing = list(await call('GET', '/products', tokens.owner));
   if (existing.some(p => p.sku === x.products[0][1])) {

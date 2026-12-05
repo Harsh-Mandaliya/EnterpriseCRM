@@ -5,6 +5,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { CompanyCodeLookup } from '@/components/auth/CompanyCodeLookup';
+import { ServerSetting } from '@/components/auth/ServerSetting';
 import { Button } from '@/components/common/Button';
 import { InputField } from '@/components/form/fields';
 import { FadeInView } from '@/components/motion/FadeInView';
@@ -170,6 +171,7 @@ export function LoginScreen({ navigation }: Props) {
           Your session is stored securely on this device.
         </Text>
       </View>
+          <ServerSetting />
     </AuthLayout>
   );
 }

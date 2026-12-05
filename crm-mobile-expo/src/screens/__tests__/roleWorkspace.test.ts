@@ -1,6 +1,9 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import fs from 'fs';
-import path from 'path';
+// Jest runs on Node; the app's tsconfig has no Node types, so declare the bits used here.
+declare const require: (id: string) => any;
+declare const __dirname: string;
+const fs: { readFileSync(file: string, encoding: string): string } = require('fs');
+const path: { join(...parts: string[]): string } = require('path');
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 

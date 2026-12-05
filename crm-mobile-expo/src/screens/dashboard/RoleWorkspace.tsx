@@ -126,7 +126,9 @@ export function RoleWorkspace({ navigation }: { navigation: { navigate: (route: 
       {items.map((it, i) => {
         const tone = tones[i % tones.length];
         return (
-          <PressableScale key={it.title} onPress={() => go(it)} accessibilityRole="button" accessibilityLabel={`${it.title}. ${it.hint}`} style={[styles.tile, { flexBasis: basis }]}>
+          // PressableScale styles its inner view, so this wrapper takes the grid size.
+          <View key={it.title} style={[styles.cell, { flexBasis: basis }]}>
+          <PressableScale onPress={() => go(it)} accessibilityRole="button" accessibilityLabel={`${it.title}. ${it.hint}`} style={styles.tile}>
             <View style={[styles.icon, { backgroundColor: `${tone}1F` }]}>
               <Ionicons name={it.icon} size={compact ? 16 : 19} color={tone} />
             </View>
@@ -139,6 +141,7 @@ export function RoleWorkspace({ navigation }: { navigation: { navigate: (route: 
               </Text>
             )}
           </PressableScale>
+          </View>
         );
       })}
     </View>
@@ -163,7 +166,8 @@ function makeStyles(theme: Theme) {
     wrap: { width: '100%' },
     section: { color: theme.colors.textMuted, fontSize: 12, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase', marginTop: 18, marginBottom: 10 },
     grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-    tile: { flexGrow: 1, minWidth: 140, backgroundColor: theme.colors.surface, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, padding: 12 },
+    cell: { flexGrow: 1, minWidth: 140 },
+    tile: { flex: 1, backgroundColor: theme.colors.surface, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, padding: 12 },
     icon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
     title: { color: theme.colors.text, fontSize: 13.5, fontWeight: '800' },
     hint: { color: theme.colors.textMuted, fontSize: 11, marginTop: 2 },

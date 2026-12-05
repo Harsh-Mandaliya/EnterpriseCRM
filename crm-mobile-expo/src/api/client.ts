@@ -7,7 +7,10 @@ import axios, {
 import {
   getAccessToken,
   getRefreshToken,
+  getPreference,
+  removePreference,
   saveTokens,
+  setPreference,
   clearTokens,
 } from '@/storage/secureStorage';
 
@@ -82,10 +85,13 @@ export function webApiUrl(configured: string, pageHost: string | undefined): str
  */
 const DEV_SERVER_HOST = __DEV__ ? Constants.expoConfig?.hostUri?.split(':')[0] : undefined;
 
-export const BASE_URL =
+const DEFAULT_BASE_URL =
   Platform.OS === 'web'
     ? webApiUrl(CONFIGURED_URL, typeof window !== 'undefined' ? window.location?.hostname : undefined)
     : webApiUrl(CONFIGURED_URL, DEV_SERVER_HOST);
+
+/** Changes when a server is chosen on the login screen (see setApiServer). */
+export let BASE_URL = DEFAULT_BASE_URL;
 
 /**
  * ============================================================
@@ -560,11 +566,18 @@ apiClient.interceptors.response.use(
        */
 
       if (__DEV__) {
-
-        console.error(
-          '[CRM API] Token refresh failed:',
-          refreshError,
-        );
+        // 401/403: the server no longer accepts this sign-in (expired, signed
+        // out elsewhere, password changed, or another database). That is a
+        // normal end of session, not an app error — the user just signs in again.
+        const status = axios.isAxiosError(refreshError) ? refreshError.response?.status : undefined;
+        if (status === 401 || status === 403) {
+          console.log('[CRM API] Saved sign-in is no longer valid; returning to the login screen.');
+        } else {
+          console.error(
+            '[CRM API] Token refresh failed:',
+            refreshError,
+          );
+        }
       }
 
       /**
@@ -669,4 +682,57 @@ export function describeDuplicates(
   }
 
   return lines.join('\n');
+}
+
+/**
+ * ============================================================
+ * SERVER ADDRESS CHOSEN ON THE PHONE (installed APK)
+ * ============================================================
+ *
+ * An installed app has its server address built in, but the
+ * computer running the backend may get a new Wi-Fi address.
+ * The login screen can then save another server; it wins over
+ * the built-in one until it is reset. Not used on the web.
+ */
+
+const SERVER_KEY = 'api_server';
+
+/** "10.0.0.5:4000", "http://10.0.0.5:4000/api/v1/" → "http://10.0.0.5:4000" */
+export function normalizeServer(input: string): string {
+  let s = input.trim().replace(/\/+$/, '').replace(/\/api\/v1$/i, '');
+  if (!/^https?:\/\//i.test(s)) s = `http://${s}`;
+  return s;
+}
+
+/** The server in use, without /api/v1. */
+export const apiServerOrigin = () => BASE_URL.replace(/\/api\/v1$/, '');
+export const defaultApiServerOrigin = () => DEFAULT_BASE_URL.replace(/\/api\/v1$/, '');
+
+function setApiServer(origin: string | null) {
+  BASE_URL = origin ? `${origin}/api/v1` : DEFAULT_BASE_URL;
+  apiClient.defaults.baseURL = BASE_URL;
+}
+
+/** App start, before the session is restored. */
+export async function loadSavedApiServer(): Promise<void> {
+  if (Platform.OS === 'web') return;
+  const saved = await getPreference<string>(SERVER_KEY);
+  if (saved) setApiServer(saved);
+}
+
+/** null = back to the built-in address. */
+export async function saveApiServer(origin: string | null): Promise<void> {
+  if (origin) await setPreference(SERVER_KEY, origin);
+  else await removePreference(SERVER_KEY);
+  setApiServer(origin);
+}
+
+/** true when the address answers like this CRM's backend. */
+export async function checkApiServer(origin: string): Promise<boolean> {
+  try {
+    const res = await axios.get(`${origin}/api/v1/health`, { timeout: 6000 });
+    return res.status === 200 && res.data?.status === 'ok';
+  } catch {
+    return false;
+  }
 }

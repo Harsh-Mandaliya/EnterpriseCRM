@@ -26,6 +26,7 @@ import {
 } from '@/redux/slices/authSlice';
 
 import {
+  loadSavedApiServer,
   setOnSessionExpired,
 } from '@/api/client';
 
@@ -163,9 +164,12 @@ export function RootNavigator() {
 
   useEffect(() => {
 
-    dispatch(
-      hydrateSession(),
-    );
+    // A server chosen on the login screen must be in place before the session is restored.
+    loadSavedApiServer().finally(() => {
+      dispatch(
+        hydrateSession(),
+      );
+    });
 
     setOnSessionExpired(() => {
 

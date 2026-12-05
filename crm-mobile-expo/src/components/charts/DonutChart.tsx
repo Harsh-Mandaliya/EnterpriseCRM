@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
 
 import { motion, useReducedMotion } from '@/components/motion/motion';
@@ -22,6 +22,7 @@ export function DonutChart({
   centerValue,
   centerLabel,
   showLegend = true,
+  format = (v: number) => String(v),
 }: {
   data: DonutSlice[];
   size?: number;
@@ -29,6 +30,8 @@ export function DonutChart({
   centerValue?: string;
   centerLabel?: string;
   showLegend?: boolean;
+  /** How a slice value is shown (legend and hover), e.g. as money. */
+  format?: (value: number) => string;
 }) {
   const theme = useTheme();
   const reduced = useReducedMotion();
@@ -92,8 +95,8 @@ export function DonutChart({
                       stroke={slice.color}
                       strokeWidth={active === slice.label ? thickness + 6 : thickness}
                       opacity={active && active !== slice.label ? 0.3 : 1}
-                      onPressIn={() => setActive(slice.label)}
-                      onPressOut={() => setActive(null)}
+                      // Touch on the ring is for phones; on the web the legend handles hover (SVG press props are not DOM props).
+                      {...(Platform.OS === 'web' ? {} : { onPressIn: () => setActive(slice.label), onPressOut: () => setActive(null) })}
                       strokeDasharray={`${Math.max(0, length - 2)} ${circumference}`}
                       strokeDashoffset={-offset}
                       strokeLinecap="round"
@@ -111,7 +114,7 @@ export function DonutChart({
             <>
               <Text style={[styles.centerValue, { color: activeSlice.color }]}>{total > 0 ? Math.round((activeSlice.value / total) * 100) : 0}%</Text>
               <Text style={[styles.centerLabel, { color: theme.colors.textMuted }]} numberOfLines={1}>
-                {activeSlice.label} · {activeSlice.value}
+                {activeSlice.label} · {format(activeSlice.value)}
               </Text>
             </>
           ) : (
@@ -136,7 +139,7 @@ export function DonutChart({
             >
               <View style={[styles.dot, { backgroundColor: slice.color }]} />
               <Text style={[styles.legendText, { color: active === slice.label ? theme.colors.text : theme.colors.textSecondary }]} numberOfLines={1}>
-                {slice.label} · {slice.value}
+                {slice.label} · {format(slice.value)}
               </Text>
             </Pressable>
           ))}
