@@ -12,6 +12,7 @@ import {
   Payment,
   User,
 } from '@/models';
+import { attendanceSignals, CHECK_IN_BY_HOUR } from '@/modules/attendance/attendance.service';
 import { ApiError } from '@/utils/apiError';
 import {
   activityScope,
@@ -345,12 +346,12 @@ export async function receivables(user: AuthUser) {
 
 export type AttentionItem = {
   id: string;
-  kind: 'TASK_OVERDUE' | 'TASK_DUE_TODAY' | 'INVOICE_OVERDUE' | 'DEAL_OVERDUE' | 'LEAD_STALE' | 'EVENT_SOON';
+  kind: 'TASK_OVERDUE' | 'TASK_DUE_TODAY' | 'INVOICE_OVERDUE' | 'DEAL_OVERDUE' | 'LEAD_STALE' | 'EVENT_SOON' | 'NOT_CHECKED_IN' | 'TEAM_NOT_IN' | 'LEAVE_PENDING';
   severity: 'high' | 'medium' | 'info';
   title: string;
   detail: string;
   why: string;
-  relatedType: 'Activity' | 'Invoice' | 'Opportunity' | 'Lead' | 'CalendarEvent';
+  relatedType: 'Activity' | 'Invoice' | 'Opportunity' | 'Lead' | 'CalendarEvent' | 'Attendance';
   relatedId: string;
   owner: string | null;
   at: Date | null;
@@ -377,7 +378,7 @@ export async function attention(user: AuthUser): Promise<{ items: AttentionItem[
     eventVisibilityScope(user),
   ]);
 
-  const [tasks, invoices, deals, leads, events] = await Promise.all([
+  const [tasks, invoices, deals, leads, events, presence] = await Promise.all([
     Activity.find({ ...actScope, companyId, status: 'PENDING', dueAt: { $ne: null, $lt: endToday } })
       .populate({ path: 'assignedToId', select: 'name' }).sort({ dueAt: 1 }).limit(50).lean(),
     Invoice.find({ $and: [{ companyId, status: { $in: ['PENDING', 'OVERDUE'] }, dueDate: { $lt: now } }, invScope] })
@@ -387,6 +388,7 @@ export async function attention(user: AuthUser): Promise<{ items: AttentionItem[
     Lead.find({ ...leadScope, companyId, status: { $in: ['NEW', 'CONTACTED'] }, updatedAt: { $lt: staleBefore } })
       .populate({ path: 'assignedToId', select: 'name' }).sort({ updatedAt: 1 }).limit(50).lean(),
     CalendarEvent.find({ ...evScope, companyId, startAt: { $gte: now, $lt: in48h } }).sort({ startAt: 1 }).limit(20).lean(),
+    attendanceSignals(user, now),
   ]);
 
   const paidRows = invoices.length
@@ -478,6 +480,54 @@ export async function attention(user: AuthUser): Promise<{ items: AttentionItem[
       relatedId: String(e._id),
       owner: null,
       at: new Date(e.startAt),
+      amount: null,
+    });
+  }
+
+  // Attendance: only once the check-in hour has passed on a working day.
+  if (presence.late && presence.me?.status === 'ABSENT') {
+    items.push({
+      id: `attendance-me-${presence.date}`,
+      kind: 'NOT_CHECKED_IN',
+      severity: 'medium',
+      title: 'You have not checked in today',
+      detail: `No check-in recorded by ${CHECK_IN_BY_HOUR}:00 · ${presence.date}`,
+      why: 'Attendance is counted from your check-in. Check in now, or ask for leave if you are away.',
+      relatedType: 'Attendance',
+      relatedId: presence.date,
+      owner: null,
+      at: null,
+      amount: null,
+    });
+  }
+  if (presence.late && presence.team && presence.team.missing.length > 0) {
+    const names = presence.team.missing;
+    items.push({
+      id: `attendance-team-${presence.date}`,
+      kind: 'TEAM_NOT_IN',
+      severity: 'medium',
+      title: `${names.length} of ${presence.team.total} not in yet`,
+      detail: `${names.slice(0, 4).join(', ')}${names.length > 4 ? ` and ${names.length - 4} more` : ''} · no check-in or approved leave`,
+      why: 'Someone missing without leave may need a call — work assigned to them could be waiting.',
+      relatedType: 'Attendance',
+      relatedId: presence.date,
+      owner: null,
+      at: null,
+      amount: null,
+    });
+  }
+  if (presence.pendingLeave > 0) {
+    items.push({
+      id: `leave-pending-${presence.date}`,
+      kind: 'LEAVE_PENDING',
+      severity: 'info',
+      title: `${presence.pendingLeave} leave request(s) waiting for you`,
+      detail: 'Approve or reject in Attendance → Approvals',
+      why: 'People plan around your answer — decide before the dates come up.',
+      relatedType: 'Attendance',
+      relatedId: 'approvals',
+      owner: null,
+      at: null,
       amount: null,
     });
   }

@@ -1,4 +1,5 @@
 import { Types } from 'mongoose';
+import { attendanceSignals } from '@/modules/attendance/attendance.service';
 
 import type { AuthUser } from '@/middlewares/auth.middleware';
 import { Activity, Invoice, Lead, Opportunity, Payment } from '@/models';
@@ -161,7 +162,7 @@ export async function briefing(user: AuthUser): Promise<{ headline: string; poin
     invoiceScope(user),
   ]);
 
-  const [wonWeek, newLeads, coldLeads, overdueTasks, dueToday, overdueInvoices, deals] = await Promise.all([
+  const [wonWeek, newLeads, coldLeads, overdueTasks, dueToday, overdueInvoices, deals, presence] = await Promise.all([
     Opportunity.find({ ...dealScope, companyId, stage: 'WON', updatedAt: { $gte: weekAgo } }).select('amount').lean(),
     Lead.countDocuments({ ...leadScope, companyId, createdAt: { $gte: weekAgo } }),
     Lead.countDocuments({ ...leadScope, companyId, status: { $in: ['NEW', 'CONTACTED'] }, updatedAt: { $lt: weekAgo } }),
@@ -169,6 +170,7 @@ export async function briefing(user: AuthUser): Promise<{ headline: string; poin
     Activity.countDocuments({ ...actScope, companyId, status: 'PENDING', dueAt: { $gte: new Date(now.toDateString()), $lt: new Date(new Date(now.toDateString()).getTime() + DAY) } }),
     Invoice.find({ $and: [{ companyId, status: { $in: ['PENDING', 'OVERDUE'] }, dueDate: { $lt: now } }, invScope] }).select('total').lean(),
     dealInsights(user),
+    attendanceSignals(user, now),
   ]);
 
   const paidOnOverdue = overdueInvoices.length
@@ -192,6 +194,20 @@ export async function briefing(user: AuthUser): Promise<{ headline: string; poin
   if (dueToday > 0) points.push({ icon: 'today-outline', text: `${dueToday} task(s) due today.`, tone: 'info' });
   if (coldLeads > 0) points.push({ icon: 'snow-outline', text: `${coldLeads} lead(s) untouched for a week — contact them before they go cold.`, tone: 'warn' });
   if (newLeads > 0) points.push({ icon: 'person-add-outline', text: `${newLeads} new lead(s) this week.`, tone: 'good' });
+
+  // Attendance: positive when everyone is in, a warning when people are missing after the check-in hour.
+  if (presence.team && presence.team.total > 0) {
+    const { present, leave, missing, total } = presence.team;
+    if (missing.length === 0 && present > 0) points.push({ icon: 'people-outline', text: `Everyone is in today: ${present} of ${total} checked in${leave ? `, ${leave} on approved leave` : ''}.`, tone: 'good' });
+    else if (presence.late && missing.length > 0) points.push({ icon: 'person-remove-outline', text: `${missing.length} of ${total} not checked in yet: ${missing.slice(0, 3).join(', ')}${missing.length > 3 ? '…' : ''}.`, tone: 'warn' });
+  }
+  if (presence.me?.status === 'PRESENT' || presence.me?.status === 'HALF_DAY') {
+    const at = presence.me.checkInAt ? new Date(presence.me.checkInAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : '';
+    points.push({ icon: 'finger-print-outline', text: `You checked in${at ? ` at ${at}` : ''} — attendance recorded.`, tone: 'good' });
+  } else if (presence.late && presence.me?.status === 'ABSENT') {
+    points.push({ icon: 'finger-print-outline', text: 'You have not checked in today.', tone: 'warn' });
+  }
+  if (presence.pendingLeave > 0) points.push({ icon: 'airplane-outline', text: `${presence.pendingLeave} leave request(s) waiting for your decision.`, tone: 'warn' });
 
   const problems = points.filter(p => p.tone === 'bad').length;
   const headline = problems

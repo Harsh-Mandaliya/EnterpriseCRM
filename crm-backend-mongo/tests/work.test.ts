@@ -221,3 +221,57 @@ describe('sales targets', () => {
     assert.equal((await client.get('/targets', other.accessToken)).body.rows.length, 0);
   });
 });
+
+describe('attendance in alerts and the AI briefing', () => {
+  test('signals follow the check-in hour, the hierarchy and pending leave', async () => {
+    const { attendanceSignals } = await import('@/modules/attendance/attendance.service');
+    const me = async (token: string) => (await client.get('/auth/me', token)).body;
+    const asUser = async (token: string) => {
+      const m = await me(token);
+      return { userId: m.id as string, companyId: m.companyId as string, role: m.role };
+    };
+    const owner_ = await asUser(owner.accessToken);
+    const manager_ = await asUser(manager.accessToken);
+    const rep_ = await asUser(rep.accessToken);
+
+    // Thu 3 Dec 2026, 11:00 IST — past the check-in hour on a working day.
+    const late = new Date('2026-12-03T05:30:00Z');
+    // Same day, 09:00 IST — too early to flag anyone.
+    const early = new Date('2026-12-03T03:30:00Z');
+    // Sun 6 Dec 2026, 11:00 IST — not a working day.
+    const sunday = new Date('2026-12-06T05:30:00Z');
+
+    const forOwner = await attendanceSignals(owner_, late);
+    assert.equal(forOwner.late, true);
+    assert.equal(forOwner.me?.status, 'ABSENT');
+    assert.equal(forOwner.team?.total, 4); // everyone except the owner
+    assert.equal(forOwner.team?.missing.length, 4);
+
+    const forManager = await attendanceSignals(manager_, late);
+    assert.equal(forManager.team?.total, 2); // rep + employee in the team
+    assert.ok(forManager.pendingLeave >= 0);
+
+    const forRep = await attendanceSignals(rep_, late);
+    assert.equal(forRep.team, null); // reps only see themselves
+    assert.equal(forRep.pendingLeave, 0);
+
+    assert.equal((await attendanceSignals(owner_, early)).late, false);
+    assert.equal((await attendanceSignals(owner_, sunday)).late, false);
+  });
+
+  test('alerts and briefing include attendance for the right people', async () => {
+    // A fresh request from a rep in the manager's team, waiting for the manager.
+    const asked = await client.post('/attendance/leave', { fromDate: day(25), toDate: day(25), reason: 'Bank work' }, rep.accessToken);
+    assert.equal(asked.status, 201, JSON.stringify(asked.body));
+
+    // Real clock: check the endpoints answer with only the allowed kinds.
+    const alerts = await client.get('/notifications/attention', manager.accessToken);
+    assert.equal(alerts.status, 200);
+    const kinds = new Set(alerts.body.items.map((i: { kind: string }) => i.kind));
+    for (const k of kinds) assert.match(String(k), /^(TASK_OVERDUE|TASK_DUE_TODAY|INVOICE_OVERDUE|DEAL_OVERDUE|LEAD_STALE|EVENT_SOON|NOT_CHECKED_IN|TEAM_NOT_IN|LEAVE_PENDING)$/);
+    assert.ok(kinds.has('LEAVE_PENDING'), JSON.stringify([...kinds]));
+    const brief = await client.get('/ai/briefing', manager.accessToken);
+    assert.equal(brief.status, 200);
+    assert.ok(brief.body.points.some((p: { text: string }) => /leave request\(s\) waiting/.test(p.text)), JSON.stringify(brief.body.points));
+  });
+});

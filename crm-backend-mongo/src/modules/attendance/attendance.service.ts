@@ -195,3 +195,60 @@ export async function decideLeave(user: AuthUser, id: string, decision: 'APPROVE
   await leave.populate(POPULATE);
   return shape(leave);
 }
+
+/* ============================================================
+   ATTENDANCE SIGNALS for alerts and the AI briefing
+============================================================ */
+
+/** Not checked in by this hour (company time) on a working day counts as missing. */
+export const CHECK_IN_BY_HOUR = 10;
+
+/** Hour and weekday where the company is (0 = Sunday). */
+async function companyClock(companyId: string, at = new Date()) {
+  const company = await Company.findById(companyId).select('timezone').lean();
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: company?.timezone || 'Asia/Kolkata', hour: 'numeric', hourCycle: 'h23', weekday: 'short' }).formatToParts(at);
+  const hour = Number(parts.find(p => p.type === 'hour')?.value ?? 0);
+  const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.find(p => p.type === 'weekday')?.value ?? 'Mon');
+  return { hour, weekday };
+}
+
+/**
+ * Today's attendance as the signed-in user may see it:
+ *  - me: my own status;
+ *  - team (Owner / Admin / Manager): who else is in, on leave or missing;
+ *  - pendingLeave: requests from people in my scope waiting for my decision.
+ * `late` is true once the check-in hour has passed on a working day,
+ * so nobody is flagged before the day has properly started.
+ */
+export async function attendanceSignals(user: AuthUser, at = new Date()) {
+  const [{ hour, weekday }, team] = await Promise.all([companyClock(user.companyId, at), teamAttendance(user, await companyToday(user.companyId, at))]);
+  const late = weekday !== 0 && hour >= CHECK_IN_BY_HOUR;
+  const me = team.members.find(m => m.userId === user.userId) ?? null;
+  const leads = user.role === 'OWNER' || user.role === 'ADMIN' || user.role === 'MANAGER';
+  const others = leads ? team.members.filter(m => m.userId !== user.userId) : [];
+
+  let pendingLeave = 0;
+  if (leads) {
+    const ids = await visibleUserIds(user);
+    pendingLeave = await LeaveRequest.countDocuments({
+      companyId: user.companyId,
+      status: 'PENDING',
+      userId: { $ne: user.userId, ...(ids ? { $in: ids } : {}) },
+    });
+  }
+
+  return {
+    date: team.date,
+    late,
+    me: me ? { status: me.status, checkInAt: me.checkInAt } : null,
+    team: leads
+      ? {
+          total: others.length,
+          present: others.filter(m => m.status === 'PRESENT' || m.status === 'HALF_DAY').length,
+          leave: others.filter(m => m.status === 'LEAVE').length,
+          missing: others.filter(m => m.status === 'ABSENT').map(m => m.name),
+        }
+      : null,
+    pendingLeave,
+  };
+}

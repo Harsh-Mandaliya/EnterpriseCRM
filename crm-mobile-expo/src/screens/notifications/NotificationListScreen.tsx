@@ -49,6 +49,9 @@ const KIND_ICON: Record<AttentionItem['kind'], IconName> = {
   DEAL_OVERDUE: 'git-branch-outline',
   LEAD_STALE: 'snow-outline',
   EVENT_SOON: 'calendar-outline',
+  NOT_CHECKED_IN: 'finger-print-outline',
+  TEAM_NOT_IN: 'person-remove-outline',
+  LEAVE_PENDING: 'airplane-outline',
 };
 
 const KIND_LABEL: Record<AttentionItem['kind'], string> = {
@@ -58,6 +61,9 @@ const KIND_LABEL: Record<AttentionItem['kind'], string> = {
   DEAL_OVERDUE: 'Deal past close date',
   LEAD_STALE: 'Lead going cold',
   EVENT_SOON: 'Coming up',
+  NOT_CHECKED_IN: 'Attendance',
+  TEAM_NOT_IN: 'Team attendance',
+  LEAVE_PENDING: 'Leave approval',
 };
 
 /**
@@ -132,6 +138,8 @@ export function NotificationListScreen({ navigation }: Props) {
     else if (item.relatedType === 'Opportunity' && r.includes('Pipeline')) navigation.navigate('Pipeline');
     else if (item.relatedType === 'Activity' && r.includes('Activities')) navigation.navigate('Activities');
     else if (item.relatedType === 'CalendarEvent' && r.includes('Calendar')) navigation.navigate('Calendar');
+    else if (item.relatedType === 'Attendance' && r.includes('Attendance'))
+      navigation.navigate('Attendance', { tab: item.kind === 'LEAVE_PENDING' ? 'approvals' : item.kind === 'TEAM_NOT_IN' ? 'team' : 'me' });
   }
 
   async function markAll() {

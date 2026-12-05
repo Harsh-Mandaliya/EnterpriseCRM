@@ -170,7 +170,9 @@ describe('needs attention', () => {
 
     const other = (await client.get('/notifications/attention', repOut.accessToken)).body.items;
     assert.ok(!other.some((i: any) => i.relatedId === invoiceIn));
-    assert.equal((await client.get('/notifications/attention', rival.accessToken)).body.items.length, 0);
+    // Another company sees none of these records (its own attendance reminder is its own business).
+    const rivalItems = (await client.get('/notifications/attention', rival.accessToken)).body.items as { relatedType: string }[];
+    assert.equal(rivalItems.filter(i => i.relatedType !== 'Attendance').length, 0);
   });
 });
 

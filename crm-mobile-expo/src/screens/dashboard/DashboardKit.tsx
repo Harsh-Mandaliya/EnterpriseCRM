@@ -260,6 +260,9 @@ const ATTENTION_ICON: Record<AttentionItem['kind'], IconName> = {
   DEAL_OVERDUE: 'git-branch-outline',
   LEAD_STALE: 'person-outline',
   EVENT_SOON: 'calendar-outline',
+  NOT_CHECKED_IN: 'finger-print-outline',
+  TEAM_NOT_IN: 'person-remove-outline',
+  LEAVE_PENDING: 'airplane-outline',
 };
 
 export function AttentionPanel({ items, onMore }: { items: AttentionItem[]; onMore: () => void }) {

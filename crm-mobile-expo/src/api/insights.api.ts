@@ -73,7 +73,7 @@ export interface Receivables {
   collectors: { user: { id: string; name: string } | null; count: number; total: number }[];
 }
 
-export type AttentionKind = 'TASK_OVERDUE' | 'TASK_DUE_TODAY' | 'INVOICE_OVERDUE' | 'DEAL_OVERDUE' | 'LEAD_STALE' | 'EVENT_SOON';
+export type AttentionKind = 'TASK_OVERDUE' | 'TASK_DUE_TODAY' | 'INVOICE_OVERDUE' | 'DEAL_OVERDUE' | 'LEAD_STALE' | 'EVENT_SOON' | 'NOT_CHECKED_IN' | 'TEAM_NOT_IN' | 'LEAVE_PENDING';
 
 export interface AttentionItem {
   id: string;
@@ -82,7 +82,7 @@ export interface AttentionItem {
   title: string;
   detail: string;
   why: string;
-  relatedType: 'Activity' | 'Invoice' | 'Opportunity' | 'Lead' | 'CalendarEvent';
+  relatedType: 'Activity' | 'Invoice' | 'Opportunity' | 'Lead' | 'CalendarEvent' | 'Attendance';
   relatedId: string;
   owner: string | null;
   at: string | null;
