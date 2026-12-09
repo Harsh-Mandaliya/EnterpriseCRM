@@ -1,9 +1,10 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
+import { APP_LOGO, APP_LOGO_RATIO } from '@/components/brand/AppSplash';
 import { motion, useReducedMotion } from '@/components/motion/motion';
 import { mix } from '@/theme/colorUtils';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -97,7 +98,15 @@ export function HeroHeader({
           >
             <Ionicons name="arrow-back" size={20} color={onColor} />
           </Pressable>
-        ) : null}
+        ) : (
+          // Top-level screens carry the app logo where the back button would be.
+          <View style={styles.brand} accessibilityLabel="EnterpriseCRM Pro">
+            <Image source={APP_LOGO} style={styles.brandLogo} resizeMode="contain" accessibilityIgnoresInvertColors />
+            <Text style={styles.brandName} numberOfLines={1}>
+              EnterpriseCRM <Text style={styles.brandPro}>Pro</Text>
+            </Text>
+          </View>
+        )}
         <View style={{ flex: 1 }} />
         {right}
       </View>
@@ -138,6 +147,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  brand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 4,
+    paddingLeft: 6,
+    paddingRight: 12,
+    borderRadius: 999,
+    backgroundColor: '#FFFFFF',
+    flexShrink: 1,
+  },
+  brandLogo: { width: 26 * APP_LOGO_RATIO, height: 26 },
+  brandName: { color: '#0B1A4A', fontSize: 13, fontWeight: '800' },
+  brandPro: { color: '#1E6BFF' },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 },
   badge: { width: 46, height: 46, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 24, fontWeight: '800', letterSpacing: -0.3 },

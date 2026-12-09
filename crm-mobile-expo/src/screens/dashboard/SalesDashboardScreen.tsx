@@ -81,7 +81,7 @@ export function SalesDashboardScreen({ navigation }: Props) {
               <Kpi label="My leads" value={summary.myLeads} icon="person-add-outline" color={theme.colors.info} />
               <Kpi label="Open pipeline" value={summary.pipelineRevenue} money icon="git-branch-outline" color={theme.colors.primary} hint={`${summary.openDeals} open deal(s)`} />
               <Kpi label="Weighted forecast" value={kpis.weightedForecast} money icon="trending-up-outline" color={theme.colors.accent} hint={kpis.winRate === null ? undefined : `win rate ${Math.round(kpis.winRate * 100)}%`} />
-              <Kpi label="Follow-ups due" value={summary.pendingTasks} icon="call-outline" color={summary.pendingTasks ? theme.colors.warning : theme.colors.textMuted} hint={`${summary.todaysActivities} done today`} />
+              <Kpi label="Follow-ups due" value={summary.pendingTasks} icon="call-outline" color={summary.pendingTasks ? theme.colors.warning : theme.colors.textMuted} hint={`${summary.todaysActivities} logged today`} />
             </KpiRow>
 
             <SectionTitle>My sales</SectionTitle>

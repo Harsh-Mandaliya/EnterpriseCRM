@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import {
   Animated,
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -12,6 +13,7 @@ import {
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { APP_LOGO, APP_LOGO_RATIO } from '@/components/brand/AppSplash';
 import { motion, useReducedMotion } from '@/components/motion/motion';
 import { mix } from '@/theme/colorUtils';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -170,18 +172,9 @@ export function AuthLayout({
 function AuthBrand({ size }: { size: number }) {
   const theme = useTheme();
   const name = theme.brand.displayName || 'EnterpriseCRM';
-  const initials =
-    name
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map(word => word[0]?.toUpperCase() ?? '')
-      .join('') || 'E';
   return (
     <View style={styles.brandPill} accessibilityRole="header" accessibilityLabel={name}>
-      <View style={[styles.brandBadge, { width: size, height: size, borderRadius: size / 3, backgroundColor: theme.colors.primary }]}>
-        <Text style={[styles.brandInitials, { fontSize: size * 0.4, color: theme.colors.onPrimary }]}>{initials}</Text>
-      </View>
+      <Image source={APP_LOGO} style={{ width: size * APP_LOGO_RATIO, height: size }} resizeMode="contain" accessibilityIgnoresInvertColors />
       <View>
         <Text style={styles.brandName} numberOfLines={1}>
           {name}

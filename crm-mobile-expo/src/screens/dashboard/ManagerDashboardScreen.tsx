@@ -74,7 +74,7 @@ export function ManagerDashboardScreen({ navigation }: Props) {
               <Kpi label="Team leads" value={summary.teamLeads} icon="person-add-outline" color={theme.colors.info} />
               <Kpi label="Open pipeline" value={summary.pipelineRevenue} money icon="git-branch-outline" color={theme.colors.primary} hint={`${summary.openDeals} open deal(s)`} />
               <Kpi label="Won (all time)" value={summary.totalWonRevenue} money icon="trophy-outline" color={theme.colors.success} hint={`${summary.wonDeals} deal(s)`} />
-              <Kpi label="Pending tasks" value={summary.pendingTasks} icon="checkbox-outline" color={summary.pendingTasks ? theme.colors.warning : theme.colors.textMuted} hint={`${summary.todaysActivities} done today`} />
+              <Kpi label="Pending tasks" value={summary.pendingTasks} icon="checkbox-outline" color={summary.pendingTasks ? theme.colors.warning : theme.colors.textMuted} hint={`${summary.todaysActivities} logged today`} />
             </KpiRow>
 
             <SectionTitle>Sales</SectionTitle>

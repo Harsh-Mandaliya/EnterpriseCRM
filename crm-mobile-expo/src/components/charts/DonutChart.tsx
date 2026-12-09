@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
 
@@ -62,6 +62,9 @@ export function DonutChart({
   }, [reduced, sweep, total]);
 
   let offset = 0;
+  // Start the ring at 12 o'clock. On the web `origin` becomes an invalid DOM attribute, so use a plain SVG rotate there.
+  const ringTurn: Partial<ComponentProps<typeof G>> =
+    Platform.OS === 'web' ? { transform: `rotate(-90 ${size / 2} ${size / 2})` } : { rotation: -90, origin: `${size / 2}, ${size / 2}` };
 
   return (
     <View
@@ -74,7 +77,7 @@ export function DonutChart({
     >
       <View style={{ width: size, height: size }}>
         <Svg width={size} height={size}>
-          <G rotation={-90} origin={`${size / 2}, ${size / 2}`}>
+          <G {...ringTurn}>
             <Circle
               cx={size / 2}
               cy={size / 2}

@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   View,
-  ActivityIndicator,
   StyleSheet,
 } from 'react-native';
+
+import { AppSplash, SPLASH_MIN_MS } from '@/components/brand/AppSplash';
 
 import {
   DarkTheme,
@@ -162,6 +163,13 @@ export function RootNavigator() {
      RESTORE SESSION
   ========================================================== */
 
+  // Keep the splash up long enough for its animation, even when the session restores instantly.
+  const [splashShown, setSplashShown] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSplashShown(true), SPLASH_MIN_MS);
+    return () => clearTimeout(t);
+  }, []);
+
   useEffect(() => {
 
     // A server chosen on the login screen must be in place before the session is restored.
@@ -187,29 +195,13 @@ export function RootNavigator() {
   ========================================================== */
 
   if (
+    !splashShown ||
     authStatus === 'idle' ||
     authStatus === 'loading' ||
     (authStatus === 'authenticated' && !user)
   ) {
 
-    return (
-      <View
-        style={
-          styles.loadingContainer
-        }
-        accessibilityRole="progressbar"
-        accessibilityLabel="Loading"
-      >
-
-        <ActivityIndicator
-          size="large"
-          color={
-            colors.primary
-          }
-        />
-
-      </View>
-    );
+    return <AppSplash />;
   }
 
 

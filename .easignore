@@ -1,0 +1,26 @@
+# What EAS Build must NOT upload (replaces .gitignore for EAS)
+.git/
+.localdb/
+Project-Documentation/
+crm-backend-mongo/
+**/node_modules/
+**/.expo/
+**/dist/
+**/web-build/
+**/coverage/
+*.log
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.local
+*.p12
+*.jks
+*.mobileprovision
+crm-mobile-expo/android/
+crm-mobile-expo/ios/
+EnterpriseCRM-Pro-*/
+*.zip
+docs/
+.github/

@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { Theme } from '@/theme/types';
+import { APP_LOGO } from '@/components/brand/AppSplash';
 
 /**
  * Company logo + display name from the active theme. Falls back to
- * an initials badge when there is no logo or it fails to load.
+ * the app logo when the company has none or it fails to load.
  */
 export function CompanyBrand({
   size = 40,
@@ -28,13 +29,6 @@ export function CompanyBrand({
   const name = displayName ?? theme.brand.displayName;
   const logo = logoUrl !== undefined ? logoUrl : theme.brand.logoUrl;
 
-  const initials =
-    name
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map(word => word[0]?.toUpperCase() ?? '')
-      .join('') || 'C';
 
   return (
     <View style={styles.row} accessibilityRole="header" accessibilityLabel={name}>
@@ -47,14 +41,12 @@ export function CompanyBrand({
           accessibilityIgnoresInvertColors
         />
       ) : (
-        <View
-          style={[
-            styles.badge,
-            { width: size, height: size, borderRadius: theme.radius.md },
-          ]}
-        >
-          <Text style={[styles.initials, { fontSize: size * 0.4 }]}>{initials}</Text>
-        </View>
+        <Image
+          source={APP_LOGO}
+          style={[styles.logo, { width: size, height: size, borderRadius: theme.radius.md }]}
+          resizeMode="contain"
+          accessibilityIgnoresInvertColors
+        />
       )}
 
       {showName ? (
