@@ -26,7 +26,8 @@ before(async () => {
   repA = await createMember(client, owner.accessToken, 'SALES');
   repB = await createMember(client, owner.accessToken, 'SALES');
   rivalRep = await createMember(client, rival.accessToken, 'SALES');
-  await client.post('/teams', { name: 'T', managerId: manager.id, memberIds: [repA.id] }, owner.accessToken);
+  const team = await client.post('/teams', { name: 'Field team', managerId: manager.id, memberIds: [repA.id] }, owner.accessToken);
+  assert.equal(team.status, 201, JSON.stringify(team.body));
 });
 
 after(async () => {
@@ -79,7 +80,8 @@ describe('assigning tasks', () => {
     assert.ok(inbox.some(n => n.title === 'Task assigned to you' && n.message === 'Prepare quote'));
     const back = await client.patch(`/activities/${task.id}/assign`, { assignedToId: null }, manager.accessToken);
     assert.equal(back.body.assignedToId, null);
-    assert.equal((await client.patch(`/activities/${task.id}/assign`, { assignedToId: rivalRep.id }, manager.accessToken)).status, 400);
+    assert.equal((await client.patch(`/activities/${task.id}/assign`, { assignedToId: rivalRep.id }, manager.accessToken)).status, 403);
+    assert.equal((await client.patch(`/activities/${task.id}/assign`, { assignedToId: repB.id }, manager.accessToken)).status, 403); // not in the team
   });
 });
 

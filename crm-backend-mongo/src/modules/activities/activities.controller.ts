@@ -6,10 +6,19 @@ import {
 import { AuthedRequest } from '@/middlewares/auth.middleware';
 
 import * as activitiesService from '@/modules/activities/activities.service';
-import { activityScope } from '@/utils/scope';
+import { activityScope, visibleUserIds } from '@/utils/scope';
 import { track } from '@/utils/track';
 import { ApiError } from '@/utils/apiError';
 import { hasCompanyWideVisibility } from '@/utils/permissions';
+
+/** A manager who leads a team may only give tasks to that team. */
+async function assertCanAssignTo(user: AuthedRequest['user'], target: unknown) {
+  if (typeof target !== 'string' || target === user!.userId) return;
+  const ids = await visibleUserIds(user!);
+  if (ids && !ids.some(id => id.toString() === target)) {
+    throw ApiError.forbidden('You can only assign tasks to people in your team');
+  }
+}
 
 /* ============================================================
    LIST ACTIVITIES
@@ -60,6 +69,7 @@ export async function create(
     if (target !== undefined && target !== req.user!.userId && !hasCompanyWideVisibility(req.user!.role)) {
       throw ApiError.forbidden('Only owners, admins and managers can assign tasks to others');
     }
+    await assertCanAssignTo(req.user, target);
     const activity =
       await activitiesService.createActivity(
         req.user!.companyId,
@@ -175,6 +185,7 @@ export async function remove(
 
 export async function assign(req: AuthedRequest, res: Response, next: NextFunction) {
   try {
+    await assertCanAssignTo(req.user, req.body.assignedToId);
     const activity = await activitiesService.assignActivity(
       req.user!.companyId,
       req.params.id,

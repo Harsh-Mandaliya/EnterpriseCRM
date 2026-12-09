@@ -13,9 +13,9 @@ import { Customer, Invoice, Lead, Opportunity, Team, User } from '@/models';
      OWNER / ADMIN      every record in the company
      MANAGER            records owned by the members of the
                         teams they manage (plus their own).
-                        A manager who leads no team keeps
-                        company-wide visibility (pre-teams
-                        behaviour) — assign a team to restrict.
+                        A manager who leads no team yet sees
+                        only their own records until the Owner
+                        or Admin gives them a team.
      SALES / EMPLOYEE   only records they own / are assigned
 
    The returned filter is merged into every list / get / update /
@@ -44,7 +44,7 @@ export async function visibleUserIds(
       .lean();
 
     if (teams.length === 0) {
-      return null;
+      return [self];
     }
 
     const ids = new Map<string, Types.ObjectId>([[self.toString(), self]]);

@@ -186,7 +186,9 @@ export async function briefing(user: AuthUser): Promise<{ headline: string; poin
 
   const points: { icon: string; text: string; tone: 'good' | 'warn' | 'bad' | 'info' }[] = [];
   if (wonValue > 0) points.push({ icon: 'trophy-outline', text: `${wonWeek.length} deal(s) won this week worth ${inr(wonValue)}.`, tone: 'good' });
-  points.push({ icon: 'trending-up-outline', text: `Open pipeline ${inr(deals.summary.pipeline)} across ${deals.summary.open} deal(s); realistic forecast ${inr(deals.summary.weighted)}.`, tone: 'info' });
+  // Employees do delivery work, not sales: no pipeline line unless they actually own deals.
+  const sells = user.role !== 'EMPLOYEE' || deals.summary.open > 0;
+  if (sells) points.push({ icon: 'trending-up-outline', text: `Open pipeline ${inr(deals.summary.pipeline)} across ${deals.summary.open} deal(s); realistic forecast ${inr(deals.summary.weighted)}.`, tone: 'info' });
   if (top) points.push({ icon: 'star-outline', text: `Biggest opportunity: “${top.title}” — ${top.probability}% likely. ${top.nextStep}`, tone: 'info' });
   if (deals.summary.highRisk > 0) points.push({ icon: 'warning-outline', text: `${deals.summary.highRisk} deal(s) at high risk of slipping.`, tone: 'bad' });
   if (overdueAmount > 0) points.push({ icon: 'receipt-outline', text: `${inr(overdueAmount)} overdue across ${overdueInvoices.length} invoice(s) — chase payments today.`, tone: 'bad' });
@@ -214,6 +216,8 @@ export async function briefing(user: AuthUser): Promise<{ headline: string; poin
     ? `${problems} thing(s) need your attention today.`
     : wonValue > 0
       ? 'Good week — keep the momentum going.'
-      : 'All clear. Focus on moving your top deals forward.';
+      : sells
+        ? 'All clear. Focus on moving your top deals forward.'
+        : 'All clear. Focus on your tasks for today.';
   return { headline, points };
 }

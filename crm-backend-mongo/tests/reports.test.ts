@@ -113,9 +113,9 @@ describe('reports', () => {
     assert.deepEqual(all.body.map(r => r.customerName).sort(), ['Outside Customer', 'Team Customer']);
   });
 
-  test('a teamless manager keeps company-wide reports', async () => {
+  test('a teamless manager sees only their own figures in reports', async () => {
     const res = await client.get('/reports/deals', teamlessManager.accessToken);
-    assert.equal(res.body.totalWon, 2);
+    assert.equal(res.body.totalWon, 0);
   });
 });
 

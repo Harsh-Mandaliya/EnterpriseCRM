@@ -30,6 +30,22 @@ export async function createPayment(
     throw ApiError.badRequest('Cannot record a payment against a cancelled invoice');
   }
 
+  // Never take more than is still owed (paise rounding is tolerated).
+  const paidSoFar = (
+    await Payment.aggregate([
+      { $match: { invoiceId: invoice._id, status: 'COMPLETED' } },
+      { $group: { _id: null, total: { $sum: '$amount' } } },
+    ])
+  )[0]?.total ?? 0;
+  const balance = Math.max(0, invoice.total - paidSoFar);
+  if (input.amount > balance + 0.5) {
+    throw ApiError.badRequest(
+      balance <= 0
+        ? `Invoice ${invoice.invoiceNumber} is already fully paid`
+        : `Payment is more than the balance due on ${invoice.invoiceNumber} (₹${balance.toLocaleString('en-IN')})`,
+    );
+  }
+
   const payment = await Payment.create({
     companyId,
     invoiceId: input.invoiceId,

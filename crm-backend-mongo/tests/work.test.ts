@@ -275,3 +275,45 @@ describe('attendance in alerts and the AI briefing', () => {
     assert.ok(brief.body.points.some((p: { text: string }) => /leave request\(s\) waiting/.test(p.text)), JSON.stringify(brief.body.points));
   });
 });
+
+describe('tester findings: money, scope and dates', () => {
+  test('a payment can never be more than the balance due', async () => {
+    const cust = await client.post('/customers', { name: 'Balance Check Pvt Ltd' }, owner.accessToken);
+    const inv = await client.post('/invoices', { customerId: cust.body.id, lineItems: [{ description: 'Website', quantity: 1, unitPrice: 10000 }], taxRate: 18, dueDate: day(7) }, owner.accessToken);
+    assert.equal(inv.status, 201, JSON.stringify(inv.body));
+    const pay = (amount: number) => client.post('/payments', { invoiceId: inv.body.id, amount, method: 'UPI' }, owner.accessToken);
+    assert.equal((await pay(inv.body.total * 2)).status, 400);
+    assert.equal((await pay(5000)).status, 201);
+    assert.equal((await pay(inv.body.total)).status, 400); // only the rest is owed
+    assert.equal((await pay(inv.body.total - 5000)).status, 201);
+    assert.equal((await client.get(`/invoices/${inv.body.id}`, owner.accessToken)).body.status, 'PAID');
+    assert.equal((await pay(1)).status, 400); // already fully paid
+  });
+
+  test('a manager can only give tasks to their own team', async () => {
+    const task = (to: string) => client.post('/activities', { type: 'TASK', summary: 'Build landing page', assignedToId: to, dueAt: new Date().toISOString() }, manager.accessToken);
+    assert.equal((await task(employee.id)).status, 201);
+    assert.equal((await task(repOutside.id)).status, 403);
+    const ownerId = (await client.get('/auth/me', owner.accessToken)).body.id;
+    assert.equal((await client.post('/activities', { type: 'TASK', summary: 'Up the chain', assignedToId: ownerId }, manager.accessToken)).status, 403);
+    const general = await client.post('/activities', { type: 'TASK', summary: 'Team task' }, owner.accessToken);
+    assert.equal((await client.patch(`/activities/${general.body.id}/assign`, { assignedToId: repOutside.id }, manager.accessToken)).status, 403);
+    assert.equal((await client.post('/activities', { type: 'TASK', summary: 'Anyone', assignedToId: repOutside.id }, owner.accessToken)).status, 201);
+  });
+
+  test('an event must end after it starts', async () => {
+    const at = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
+    assert.equal((await client.post('/calendar', { title: 'Backwards', startAt: at(3), endAt: at(2) }, manager.accessToken)).status, 400);
+    assert.equal((await client.post('/calendar', { title: 'Not a date', startAt: 'soon', endAt: at(2) }, manager.accessToken)).status, 400);
+    const ok = await client.post('/calendar', { title: 'Sprint review', startAt: at(2), endAt: at(3) }, manager.accessToken);
+    assert.equal(ok.status, 201);
+    assert.equal((await client.patch(`/calendar/${ok.body.id}`, { startAt: at(5), endAt: at(4) }, manager.accessToken)).status, 400);
+  });
+
+  test('an employee briefing is about their work, not the sales pipeline', async () => {
+    const b = await client.get('/ai/briefing', employee.accessToken);
+    assert.equal(b.status, 200);
+    assert.ok(!b.body.points.some((p: { text: string }) => /pipeline/i.test(p.text)), JSON.stringify(b.body));
+    assert.ok(!/deals/.test(b.body.headline), b.body.headline);
+  });
+});

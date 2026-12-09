@@ -105,8 +105,11 @@ describe('teams and manager scope', () => {
     assert.equal(ownerLead.body.assignedTo?.id ?? ownerLead.body.assignedToId ?? null, null);
   });
 
-  test('a manager without a team keeps company-wide visibility', async () => {
-    assert.equal((await client.get(`/leads/${leadOutside}`, teamlessManager.accessToken)).status, 200);
+  test('a manager without a team sees only their own records', async () => {
+    assert.equal((await client.get(`/leads/${leadOutside}`, teamlessManager.accessToken)).status, 404);
+    const own = await client.post('/leads', { name: 'Teamless manager lead' }, teamlessManager.accessToken);
+    assert.equal(own.status, 201, JSON.stringify(own.body));
+    assert.equal((await client.get(`/leads/${own.body.id}`, teamlessManager.accessToken)).status, 200);
   });
 
   test('removing a member from the team removes the manager\'s access', async () => {
