@@ -34,6 +34,8 @@ interface DemoUser {
 }
 
 interface DemoCompany {
+  state: string;
+  city: string;
   name: string;
   code: string;
   owner: { name: string; email: string; password: string };
@@ -55,6 +57,8 @@ const companies: DemoCompany[] = [
   {
     name: 'Shree Ganesh Textiles Pvt Ltd',
     code: 'sg-textiles',
+    state: 'Gujarat',
+    city: 'Surat',
     owner: { name: 'Harsh Mandaliya', email: 'harsh.owner@sgtextiles.com', password: 'Harsh@123456' },
     users: [
       { key: 'admin', name: 'Trusha Patel', email: 'trusha.admin@sgtextiles.com', password: 'Trusha@123456', role: 'ADMIN' },
@@ -140,6 +144,8 @@ const companies: DemoCompany[] = [
   {
     name: 'Nova Electronics Pvt Ltd',
     code: 'nova-electronics',
+    state: 'Karnataka',
+    city: 'Bengaluru',
     owner: { name: 'Aarav Kapoor', email: 'aarav.owner@novaelectronics.com', password: 'Aarav@123456' },
     users: [
       { key: 'admin', name: 'Meera Iyer', email: 'meera.admin@novaelectronics.com', password: 'Meera@123456', role: 'ADMIN' },
@@ -290,7 +296,7 @@ async function seedCompany(c: DemoCompany) {
     throw err;
   }
 
-  await call('PATCH', '/company/profile', ownerToken, { slug: c.code, timezone: 'Asia/Kolkata', currency: 'INR', locale: 'en-IN', billing: c.billing });
+  await call('PATCH', '/company/profile', ownerToken, { slug: c.code, state: c.state, city: c.city, timezone: 'Asia/Kolkata', currency: 'INR', locale: 'en-IN', billing: c.billing });
   await call('PATCH', '/company/branding', ownerToken, c.branding);
   console.log(`  company code: ${c.code}, theme: ${c.branding.preset}`);
 

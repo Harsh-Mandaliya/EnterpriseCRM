@@ -11,7 +11,7 @@ import { FadeInView } from '@/components/motion/FadeInView';
 import type { AuthStackParamList } from '@/navigation/AuthNavigator';
 import { BackToSignIn } from '@/screens/auth/ForgotPasswordScreen';
 import { AuthLayout } from '@/screens/auth/components/AuthLayout';
-import { PASSWORD_RULES, PasswordStrength } from '@/screens/auth/components/PasswordStrength';
+import { hasEdgeSpaces, PASSWORD_RULES, PasswordStrength } from '@/screens/auth/components/PasswordStrength';
 import { useTheme } from '@/theme/ThemeProvider';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'ResetPassword'>;
@@ -20,7 +20,8 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'ResetPassword'>;
 export function passwordProblems(password: string): string[] {
   const problems: string[] = [];
   if (password.length < 8) problems.push('at least 8 characters');
-  if (password.length > 128) problems.push('at most 128 characters');
+  if (password.length > 72) problems.push('at most 72 characters');
+  if (hasEdgeSpaces(password)) problems.push('no space at the start or end');
   if (!/[A-Z]/.test(password)) problems.push('an uppercase letter');
   if (!/[0-9]/.test(password)) problems.push('a number');
   return problems;

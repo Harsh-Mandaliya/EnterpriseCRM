@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { gstinField, phoneField } from '@/utils/fields';
+
 import {
   COLOR_MODES,
   CORNER_STYLES,
@@ -7,6 +9,7 @@ import {
   HEX_COLOR,
   THEME_PRESETS,
 } from '@/models/Company.model';
+import { cityField, companyNameField, stateField } from '@/modules/company/company.fields';
 import { ROLES } from '@/utils/permissions';
 
 const preset = z.enum(THEME_PRESETS);
@@ -61,7 +64,9 @@ export const updateBrandingSchema = z.object({
 export const updateCompanyProfileSchema = z.object({
   body: z
     .object({
-      name: z.string().trim().min(2).max(120).optional(),
+      name: companyNameField.optional(),
+      state: stateField.optional(),
+      city: cityField.optional(),
       slug: z
         .string()
         .trim()
@@ -84,14 +89,10 @@ export const updateCompanyProfileSchema = z.object({
         .object({
           legalName: z.string().trim().max(160).nullable().optional(),
           address: z.string().trim().max(400).nullable().optional(),
-          gstin: z
-            .string()
-            .trim()
-            .toUpperCase()
-            .regex(/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/, 'Enter a valid 15-character GSTIN')
+          gstin: gstinField
             .nullable()
             .optional(),
-          phone: z.string().trim().max(30).nullable().optional(),
+          phone: phoneField.nullable().optional(),
           email: z.string().trim().email().max(254).nullable().optional(),
           bankDetails: z.string().trim().max(400).nullable().optional(),
         })

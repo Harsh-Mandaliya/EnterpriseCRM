@@ -1,5 +1,6 @@
 import { Company, User } from '@/models';
 import {
+  companyNameTaken,
   uniqueCompanySlug,
   type CompanyBranding,
   type CompanyDoc,
@@ -169,6 +170,8 @@ export async function getBrandingForUser(user: AuthUser) {
       timezone: company.timezone,
       locale: company.locale,
       currency: company.currency,
+      state: company.state ?? null,
+      city: company.city ?? null,
       billing: {
         legalName: company.billing?.legalName ?? null,
         address: company.billing?.address ?? null,
@@ -247,6 +250,11 @@ export async function updateBranding(
     next.roleThemes = roleThemes;
   }
 
+  // The display name heads the login page: it must not pose as another company.
+  if (input.displayName && (await companyNameTaken(input.displayName, company._id))) {
+    throw ApiError.conflict('Another company already uses that name');
+  }
+
   company.set('branding', next);
   await company.save();
 
@@ -266,6 +274,8 @@ export async function updateProfile(
   actor: AuthUser,
   input: {
     name?: string;
+    state?: string;
+    city?: string;
     slug?: string;
     timezone?: string;
     locale?: string;
@@ -285,7 +295,11 @@ export async function updateProfile(
     }
   }
 
-  for (const key of ['name', 'slug', 'timezone', 'locale', 'currency'] as const) {
+  if (input.name && (await companyNameTaken(input.name, company._id))) {
+    throw ApiError.conflict('A company with this name is already registered');
+  }
+
+  for (const key of ['name', 'state', 'city', 'slug', 'timezone', 'locale', 'currency'] as const) {
     if (input[key] !== undefined) {
       company.set(key, input[key]);
     }

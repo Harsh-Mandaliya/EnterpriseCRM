@@ -1,6 +1,8 @@
 import { randomBytes } from 'crypto';
 import bcrypt from 'bcryptjs';
 
+import { passwordTooLong } from '@/utils/password';
+
 const SALT_ROUNDS = 12;
 
 /**
@@ -21,7 +23,9 @@ export async function comparePassword(
   hash: string,
 ): Promise<boolean> {
   try {
-    return await bcrypt.compare(plain, hash);
+    const same = await bcrypt.compare(plain, hash);
+    // Past 72 bytes bcrypt ignores the rest, so a match proves nothing.
+    return same && !passwordTooLong(plain);
   } catch {
     return false;
   }

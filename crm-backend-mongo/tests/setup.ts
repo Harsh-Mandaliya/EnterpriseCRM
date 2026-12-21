@@ -109,7 +109,8 @@ export const PASSWORD = 'Str0ngPassw0rd';
  */
 export async function registerCompany(
   client: ReturnType<typeof api>,
-  companyName = 'Acme Traders',
+  // Company names are unique, so each call gets its own.
+  companyName = `Acme Traders ${(counter += 1)}`,
 ) {
   const email = uniqueEmail('owner');
   const res = await client.post('/auth/register', {

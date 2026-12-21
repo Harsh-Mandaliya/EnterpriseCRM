@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { gstinField, phoneField } from '@/utils/fields';
+
 import { Customer, Lead, User } from '@/models';
 import type { AuthUser } from '@/middlewares/auth.middleware';
 import { ApiError } from '@/utils/apiError';
@@ -50,7 +52,7 @@ const upper = (value: string | undefined) => value?.trim().toUpperCase().replace
 const leadRowSchema = z.object({
   name: z.string().min(1, 'name is required').max(200),
   email: optional(254).refine(v => v === undefined || z.string().email().safeParse(v).success, 'email is invalid'),
-  phone: optional(30),
+  phone: optional(30).refine(v => v === undefined || phoneField.safeParse(v).success, 'phone is invalid'),
   source: optional(30)
     .transform(upper)
     .refine(v => v === undefined || (LEAD_SOURCES as readonly string[]).includes(v), `source must be one of ${LEAD_SOURCES.join(', ')}`),
@@ -63,8 +65,8 @@ const leadRowSchema = z.object({
 const customerRowSchema = z.object({
   name: z.string().min(2, 'name must have at least 2 characters').max(200),
   email: optional(254).refine(v => v === undefined || z.string().email().safeParse(v).success, 'email is invalid'),
-  phone: optional(30),
-  gstin: optional(15),
+  phone: optional(30).refine(v => v === undefined || phoneField.safeParse(v).success, 'phone is invalid'),
+  gstin: optional(15).refine(v => v === undefined || gstinField.safeParse(v).success, 'gstin is invalid'),
   address: optional(500),
   notes: optional(2000),
   owneremail: optional(254),

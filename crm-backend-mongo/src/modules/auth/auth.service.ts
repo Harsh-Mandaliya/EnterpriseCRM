@@ -7,7 +7,7 @@ import {
   PasswordResetToken,
 } from '@/models';
 
-import { uniqueCompanySlug } from '@/models/Company.model';
+import { companyNameTaken, uniqueCompanySlug } from '@/models/Company.model';
 
 import {
   hashPassword,
@@ -21,6 +21,7 @@ import {
   verifyRefreshToken,
 } from '@/utils/jwt';
 
+import { assertPasswordPolicy, hasEdgeSpaces } from '@/utils/password';
 import { verifyGoogleToken } from '@/utils/google';
 import { ApiError } from '@/utils/apiError';
 import { audit } from '@/utils/audit';
@@ -111,6 +112,8 @@ export async function registerCompany(
     ownerName: string;
     email: string;
     password: string;
+    state?: string;
+    city?: string;
   },
 ) {
   const companyName = input.companyName.trim();
@@ -144,12 +147,20 @@ export async function registerCompany(
     );
   }
 
+  if (await companyNameTaken(companyName)) {
+    throw ApiError.conflict(
+      'A company with this name is already registered. Sign in instead, or use a different name.',
+    );
+  }
+
   const passwordHash =
     await hashPassword(input.password);
 
   const company =
     await Company.create({
       name: companyName,
+      state: input.state ?? null,
+      city: input.city ?? null,
       slug: await uniqueCompanySlug(companyName),
     });
 
@@ -188,32 +199,20 @@ async function rollbackSignup(companyId: unknown, userId: unknown) {
 }
 
 /* ============================================================
-   PASSWORD POLICY
-============================================================ */
-
-export function assertPasswordPolicy(password: string) {
-  if (password.length < 8) {
-    throw ApiError.badRequest('Password must contain at least 8 characters');
-  }
-
-  if (password.length > 128) {
-    throw ApiError.badRequest('Password must be at most 128 characters');
-  }
-
-  if (!/[A-Z]/.test(password)) {
-    throw ApiError.badRequest('Password must contain at least one uppercase letter');
-  }
-
-  if (!/[0-9]/.test(password)) {
-    throw ApiError.badRequest('Password must contain at least one number');
-  }
-}
-
-/* ============================================================
    EMAIL / PASSWORD LOGIN
 ============================================================ */
 
 const INVALID_LOGIN = 'Invalid email or password';
+
+/**
+ * A space typed before or after the password is easy to miss, so say so.
+ * It describes only what was typed: same text whether or not the account exists.
+ */
+export function invalidLoginMessage(password: string): string {
+  return hasEdgeSpaces(password)
+    ? `${INVALID_LOGIN}. Your password starts or ends with a space — remove it and try again.`
+    : INVALID_LOGIN;
+}
 
 /**
  * Sign-in from a company's login page (company code entered).
@@ -262,6 +261,8 @@ export async function login(
   const normalizedEmail =
     email.trim().toLowerCase();
 
+  const invalid = invalidLoginMessage(password);
+
   // passwordHash has select:false in User.model.ts
   const user =
     await User.findOne({
@@ -282,11 +283,11 @@ export async function login(
         'This account uses Google Sign-In. Continue with Google.',
       );
     }
-    throw ApiError.unauthorized(INVALID_LOGIN);
+    throw ApiError.unauthorized(invalid);
   }
 
   if (!valid) {
-    throw ApiError.unauthorized(INVALID_LOGIN);
+    throw ApiError.unauthorized(invalid);
   }
 
   assertSameCompany(user, company);
@@ -372,8 +373,12 @@ export async function googleAuth(
     );
   }
 
-  const companyName =
-    `${google.name}'s Company`;
+  // Two people can share a name; two companies cannot.
+  const baseName = `${google.name}'s Company`;
+  let companyName = baseName;
+  for (let n = 2; await companyNameTaken(companyName); n += 1) {
+    companyName = `${baseName} ${n}`;
+  }
 
   const company =
     await Company.create({

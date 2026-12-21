@@ -217,6 +217,13 @@ interface RetriableConfig
 }
 
 /**
+ * A 401 from these means "wrong password", not "session expired": there is
+ * nothing to refresh, and signing out here would wipe the error message
+ * before the user sees it.
+ */
+const CREDENTIAL_CALL = /^\/auth\/(login|register|google|refresh|logout|forgot-password|reset-password)$/;
+
+/**
  * ============================================================
  * REFRESH TOKEN CONTROL
  * ============================================================
@@ -370,7 +377,8 @@ apiClient.interceptors.response.use(
     if (
       error.response.status !== 401 ||
       !original ||
-      original._retry
+      original._retry ||
+      CREDENTIAL_CALL.test(original.url ?? '')
     ) {
       return Promise.reject(error);
     }

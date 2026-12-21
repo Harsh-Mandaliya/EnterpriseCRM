@@ -4,6 +4,7 @@ import { LoginScreen } from '@/screens/auth/LoginScreen';
 import { RegisterScreen } from '@/screens/auth/RegisterScreen';
 import { ForgotPasswordScreen } from '@/screens/auth/ForgotPasswordScreen';
 import { ResetPasswordScreen } from '@/screens/auth/ResetPasswordScreen';
+import { PlatformLoginScreen } from '@/screens/platform/PlatformLoginScreen';
 
 /* ============================================================
    AUTH NAVIGATION PARAMS
@@ -13,6 +14,7 @@ export type AuthStackParamList = {
   Login: undefined;
   Register: undefined;
   ForgotPassword: undefined;
+  MasterAdminLogin: undefined;
   /** token arrives from the reset e-mail deep link */
   ResetPassword: { token?: string } | undefined;
 };
@@ -53,6 +55,10 @@ export function AuthNavigator() {
       <Stack.Screen
         name="ResetPassword"
         component={ResetPasswordScreen}
+      />
+      <Stack.Screen
+        name="MasterAdminLogin"
+        component={PlatformLoginScreen}
       />
     </Stack.Navigator>
   );

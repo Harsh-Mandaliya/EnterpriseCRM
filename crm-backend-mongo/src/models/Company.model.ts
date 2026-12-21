@@ -1,5 +1,6 @@
 import { Schema, model, Types } from 'mongoose';
 import { applyJsonShape } from '@/models/shared';
+import { INDIA_STATES, type IndiaState } from '@/utils/india';
 import { ROLES, type RoleName } from '@/utils/permissions';
 
 /* ============================================================
@@ -63,6 +64,11 @@ export interface CompanyBilling {
 export interface CompanyDoc {
   _id: Types.ObjectId;
   name: string;
+  /** companyNameKey(name): two companies can never share it. */
+  nameKey?: string;
+  /** Where the company is (null until the owner fills it in). */
+  state: IndiaState | null;
+  city: string | null;
   /** Unique, URL-safe company code used before login. */
   slug: string;
   branding: CompanyBranding;
@@ -105,6 +111,9 @@ const brandingSchema = new Schema<CompanyBranding>(
 const companySchema = new Schema<CompanyDoc>(
   {
     name: { type: String, required: true, trim: true, minlength: 2, maxlength: 120 },
+    nameKey: { type: String, select: false },
+    state: { type: String, enum: [...INDIA_STATES, null], default: null },
+    city: { type: String, trim: true, maxlength: 80, default: null },
     slug: {
       type: String,
       required: true,
@@ -129,9 +138,56 @@ const companySchema = new Schema<CompanyDoc>(
   { timestamps: true },
 );
 
+/* ============================================================
+   UNIQUE NAME
+============================================================ */
+
+/**
+ * What makes two names "the same": case, spaces and punctuation are
+ * ignored, so "Demo", " DEMO " and "De-mo." are one company.
+ * \p{M} keeps the vowel signs of Hindi, Gujarati and other scripts.
+ */
+export function companyNameKey(name: string): string {
+  return name.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
+}
+
+// Only when the name is set or changed: companies that already shared a
+// name before this rule (see scripts/migrate.ts) must still be able to save.
+companySchema.pre('validate', function (next) {
+  if (this.isNew || this.isModified('name')) this.nameKey = companyNameKey(this.name ?? '');
+  next();
+});
+
+// The database has the last word, also for two sign-ups at the same moment.
+companySchema.index({ nameKey: 1 }, { unique: true, partialFilterExpression: { nameKey: { $type: 'string' } } });
+companySchema.index({ state: 1, city: 1 });
+
 applyJsonShape(companySchema);
 
 export const Company = model<CompanyDoc>('Company', companySchema);
+
+/** true when another company already has this name. */
+export async function companyNameTaken(name: string, exceptId?: unknown): Promise<boolean> {
+  return Boolean(await Company.exists({ nameKey: companyNameKey(name), ...(exceptId ? { _id: { $ne: exceptId } } : {}) }));
+}
+
+/**
+ * Gives companies from before v1.7 their name key, oldest first, and
+ * returns the ones whose name an older company already has. Those keep
+ * working without a key until someone renames them.
+ */
+export async function backfillCompanyNameKeys(dryRun = false): Promise<{ added: number; duplicates: string[] }> {
+  const missing = await Company.find({ nameKey: { $exists: false } }).sort({ createdAt: 1 }).select('name').lean();
+  const seen = new Set<string>();
+  const duplicates: string[] = [];
+  for (const { _id, name } of missing) {
+    const nameKey = companyNameKey(name);
+    if (!nameKey || seen.has(nameKey) || (await companyNameTaken(name, _id))) duplicates.push(`${name} (${_id})`);
+    else if (!dryRun) await Company.updateOne({ _id }, { $set: { nameKey } });
+    seen.add(nameKey);
+  }
+  return { added: missing.length - duplicates.length, duplicates };
+}
 
 /* ============================================================
    SLUG HELPERS

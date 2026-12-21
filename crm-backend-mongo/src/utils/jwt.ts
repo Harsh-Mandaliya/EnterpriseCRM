@@ -76,3 +76,32 @@ export function verifyRefreshToken(
 
   return decoded as RefreshTokenPayload;
 }
+
+/* ============================================================
+   MASTER ADMIN TOKEN
+   ------------------------------------------------------------
+   The audience keeps the two worlds apart: a company token is
+   refused here, and this one has no companyId, so requireAuth
+   refuses it everywhere else.
+============================================================ */
+
+const PLATFORM_AUDIENCE = 'crm-platform';
+
+export interface PlatformTokenPayload {
+  adminId: string;
+  /** Must equal the account's current tokenVersion (sign-out ends old tokens). */
+  version: number;
+}
+
+export function signPlatformToken(payload: PlatformTokenPayload): string {
+  return jwt.sign(payload, env.jwt.accessSecret, { expiresIn: '8h', audience: PLATFORM_AUDIENCE });
+}
+
+export function verifyPlatformToken(token: string): PlatformTokenPayload {
+  const decoded = jwt.verify(token, env.jwt.accessSecret, { audience: PLATFORM_AUDIENCE });
+
+  if (typeof decoded !== 'object' || typeof decoded.adminId !== 'string' || typeof decoded.version !== 'number') {
+    throw new Error('Invalid platform token payload');
+  }
+  return decoded as unknown as PlatformTokenPayload;
+}

@@ -6,6 +6,9 @@ import type { AuthTokens } from '@/types';
 const ACCESS_TOKEN_KEY = 'crm_access_token';
 const REFRESH_TOKEN_KEY = 'crm_refresh_token';
 
+/** Master admin sign-in; separate from the company session above. */
+const PLATFORM_TOKEN_KEY = 'crm_platform_token';
+
 const isWeb = Platform.OS === 'web';
 
 /**
@@ -104,6 +107,14 @@ export async function hasStoredSession(): Promise<boolean> {
   const accessToken = await getAccessToken();
   return accessToken !== null;
 }
+export async function getPlatformToken(): Promise<string | null> {
+  return getItem(PLATFORM_TOKEN_KEY).catch(() => null);
+}
+
+export async function savePlatformToken(token: string | null): Promise<void> {
+  await (token ? setItem(PLATFORM_TOKEN_KEY, token) : deleteItem(PLATFORM_TOKEN_KEY));
+}
+
 /* ============================================================
    NON-SECRET APP PREFERENCES
    ------------------------------------------------------------

@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.7.0 — 2026-12-21 — Master admin, unique companies, stricter forms
+
+### Security
+- **A wrong password could sign in.** bcrypt reads only the first 72 bytes, so an account whose password began with about 72 or more spaces accepted any ending. Passwords longer than 72 bytes are now refused everywhere, and new passwords cannot start or end with a space (register, reset, change, add staff).
+
+### Added
+- **Master admin** (login screen → *Master admin sign-in*): read-only view of every company — people by role, money received and billed, what was created, state and city, owners and admins, activity log, search and filters. Separate accounts and tokens; created only with `npm run create:master-admin`.
+- **State and city** for each company (registration and Profile → *Company details*).
+
+### Changed
+- **Company names are unique.** Capitals, spaces and punctuation are ignored ("Demo" = "DE-MO."). Enforced by a database index. Company codes were already unique.
+- Every form has checked limits: phone, GSTIN, dates, amounts up to 1,00,000 crore, text lengths. Errors name the field instead of "Validation failed".
+
+### Fixed
+- The app erased "Invalid email or password" right after showing it.
+
+### Upgrade
+- Existing companies get their unique-name key when the server starts (or with `npm run migrate`). Companies that already share a name keep working and are listed in the log; nothing is renamed.
+
 ## 1.5.2 — 2026-11-16 — Phone sign-in finds the backend by itself
 
 ### Fixed

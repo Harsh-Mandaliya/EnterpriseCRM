@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { line, longText } from '@/utils/fields';
+
 import { objectId } from '@/utils/objectId';
 
 /* ============================================================
@@ -22,14 +24,9 @@ export const createActivitySchema = z.object({
   body: z.object({
     type: activityType.default('NOTE'),
 
-    summary: z
-      .string()
-      .trim()
-      .min(1, 'Activity summary is required'),
+    summary: line(500),
 
-    notes: z
-      .string()
-      .trim()
+    notes: longText
       .optional(),
 
     customerId:
@@ -78,20 +75,10 @@ export const updateActivitySchema = z.object({
     type:
       activityType.optional(),
 
-    summary:
-      z
-        .string()
-        .trim()
-        .min(
-          1,
-          'Activity summary is required',
-        )
+    summary: line(500)
         .optional(),
 
-    notes:
-      z
-        .string()
-        .trim()
+    notes: longText
         .optional(),
 
     dueAt:

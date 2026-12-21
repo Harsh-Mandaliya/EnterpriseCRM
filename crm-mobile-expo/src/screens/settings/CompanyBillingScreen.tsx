@@ -2,14 +2,18 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { updateCompanyProfile } from '@/api/company.api';
 import { FormScreen, FormSection } from '@/components/form/FormScreen';
-import { InfoRow, InputField } from '@/components/form/fields';
+import { InfoRow, InputField, PickerField } from '@/components/form/fields';
 import { rules, useForm } from '@/hooks/useForm';
 import { useAppSelector } from '@/hooks/useRedux';
 import type { AppStackParamList } from '@/navigation/types';
+import { cityRule, STATE_ITEMS } from '@/utils/india';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'CompanyBilling'>;
 
 type Values = {
+  name: string;
+  state: string;
+  city: string;
   legalName: string;
   address: string;
   gstin: string;
@@ -27,6 +31,9 @@ export function CompanyBillingScreen({ navigation }: Props) {
 
   const form = useForm<Values>(
     {
+      name: company?.name ?? '',
+      state: company?.state ?? '',
+      city: company?.city ?? '',
       legalName: b?.legalName ?? company?.name ?? '',
       address: b?.address ?? '',
       gstin: b?.gstin ?? '',
@@ -35,6 +42,9 @@ export function CompanyBillingScreen({ navigation }: Props) {
       bankDetails: b?.bankDetails ?? '',
     },
     {
+      name: rules.minLength('Company name', 2),
+      state: rules.required('State'),
+      city: cityRule,
       legalName: rules.minLength('Legal name', 2),
       gstin: value => {
         const text = String(value ?? '').trim().toUpperCase();
@@ -49,6 +59,9 @@ export function CompanyBillingScreen({ navigation }: Props) {
   const submit = form.handleSubmit(async v => {
     const clean = (s: string) => s.trim() || null;
     await updateCompanyProfile({
+      name: v.name.trim(),
+      state: v.state,
+      city: v.city.trim(),
       billing: {
         legalName: clean(v.legalName),
         address: clean(v.address),
@@ -63,8 +76,8 @@ export function CompanyBillingScreen({ navigation }: Props) {
 
   return (
     <FormScreen
-      title="Billing details"
-      subtitle="Printed on invoices and receipts"
+      title="Company details"
+      subtitle="Name, place and what is printed on bills"
       icon="business-outline"
       onBack={navigation.goBack}
       onSecondary={navigation.goBack}
@@ -75,6 +88,9 @@ export function CompanyBillingScreen({ navigation }: Props) {
       completion={form.completion}
     >
       <FormSection title="Company" icon="business-outline">
+        <InputField label="Company name" required icon="business-outline" value={values.name} onChangeText={v => setField('name', v)} onBlur={() => form.touch('name')} error={form.errorFor('name')} autoCapitalize="words" maxLength={120} hint="No two companies can have the same name" />
+        <PickerField label="State" required icon="map-outline" placeholder="Choose your state" items={STATE_ITEMS} value={values.state || null} onChange={v => setField('state', v ?? '')} error={form.errorFor('state')} />
+        <InputField label="City" required icon="location-outline" value={values.city} onChangeText={v => setField('city', v)} onBlur={() => form.touch('city')} error={form.errorFor('city')} autoCapitalize="words" maxLength={80} />
         <InputField label="Legal name" required icon="briefcase-outline" value={values.legalName} onChangeText={v => setField('legalName', v)} onBlur={() => form.touch('legalName')} error={form.errorFor('legalName')} autoCapitalize="words" />
         <InputField label="Address" icon="location-outline" value={values.address} onChangeText={v => setField('address', v)} multiline placeholder="Street, city, state, PIN" />
         <InputField label="GSTIN" icon="shield-checkmark-outline" value={values.gstin} onChangeText={v => setField('gstin', v.toUpperCase())} onBlur={() => form.touch('gstin')} error={form.errorFor('gstin')} autoCapitalize="characters" placeholder="e.g. 24AABCS1234Q1Z5" />

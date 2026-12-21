@@ -11,6 +11,42 @@ import {
 
 import { ApiError } from '@/utils/apiError';
 
+/** "companyName" → "Company name" */
+function fieldLabel(field: string): string {
+  const words = field.replace(/Id$/, '').replace(/([A-Z])/g, ' $1').toLowerCase().trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/**
+ * The first problem as a sentence for the user, plus every message
+ * grouped by the field it belongs to (forms show them in place).
+ */
+export function describeIssues(err: ZodError): [string, { formErrors: string[]; fieldErrors: Record<string, string[]> }] {
+  const formErrors: string[] = [];
+  const fieldErrors: Record<string, string[]> = {};
+
+  for (const issue of err.issues) {
+    // path = ['body', 'email'] | ['body', 'lineItems', 0, 'quantity'] | ['body']
+    const [, field] = issue.path;
+    if (field === undefined) formErrors.push(issue.message);
+    else (fieldErrors[String(field)] ??= []).push(issue.message);
+  }
+
+  const [first] = err.issues;
+  const field = first?.path.filter(p => typeof p === 'string').slice(1).pop();
+  const message = !first
+    ? 'Validation failed'
+    : field === undefined
+      ? first.message
+      : first.message === 'Required'
+        ? `${fieldLabel(String(field))} is required`
+        : // "Company name is too short" already names its field.
+          first.message.toLowerCase().startsWith(fieldLabel(String(field)).toLowerCase())
+          ? first.message
+          : `${fieldLabel(String(field))}: ${first.message}`;
+  return [message, { formErrors, fieldErrors }];
+}
+
 /**
  * Validates request body, query and params
  * against a Zod schema.
@@ -69,8 +105,7 @@ export function validate(
       if (err instanceof ZodError) {
         return next(
           ApiError.badRequest(
-            'Validation failed',
-            err.flatten(),
+            ...describeIssues(err),
           ),
         );
       }

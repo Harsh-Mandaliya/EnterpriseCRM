@@ -836,7 +836,7 @@ export function ProfileScreen({
             { route: 'Reports', icon: 'bar-chart-outline', title: 'Reports & analysis', subtitle: 'Sales, money owed, team — download as PDF', show: true },
             { route: 'AiCenter', icon: 'analytics-outline', title: 'AI Center', subtitle: 'Daily briefing, deal win chances, lead scores', show: true },
             { route: 'TeamActivity', icon: 'people-circle-outline', title: profile?.role === 'SALES' || profile?.role === 'EMPLOYEE' ? 'My activity' : 'Team activity', subtitle: 'Who did what — and what is still pending', show: true },
-            { route: 'CompanyBilling', icon: 'business-outline', title: 'Billing details', subtitle: 'Address, GSTIN and bank details printed on bills', show: profile?.role === 'OWNER' },
+            { route: 'CompanyBilling', icon: 'business-outline', title: 'Company details', subtitle: 'Name, state, city, GSTIN and bank details', show: profile?.role === 'OWNER' },
           ] as const
         )
           .filter(item => item.show)

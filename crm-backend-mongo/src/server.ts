@@ -3,12 +3,18 @@ import type { Server } from 'http';
 import { app } from '@/app';
 import { env } from '@/config/env';
 import { connectDatabase, disconnectDatabase } from '@/config/database';
+import { backfillCompanyNameKeys, Company } from '@/models/Company.model';
 import { logger } from '@/utils/logger';
 
 let server: Server | null = null;
 
 async function main() {
   await connectDatabase();
+
+  // Company names are unique since v1.7; older companies get their key here.
+  await Company.init();
+  const { duplicates } = await backfillCompanyNameKeys();
+  if (duplicates.length) logger.warn('Companies that share a name with an older one', { duplicates });
   server = app.listen(env.port, '0.0.0.0', () => {
     logger.info(`CRM backend listening on http://0.0.0.0:${env.port}`);
     logger.info(`Health check: http://localhost:${env.port}/api/v1/health`);

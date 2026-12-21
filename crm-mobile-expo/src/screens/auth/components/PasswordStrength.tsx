@@ -4,15 +4,19 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { useTheme } from '@/theme/ThemeProvider';
 
-/** The server's password policy (auth.validation.ts). */
+export const hasEdgeSpaces = (p: string) => p !== p.trim();
+
+/** The server's password policy (backend utils/password.ts). */
 export const PASSWORD_RULES = [
-  { label: '8+ characters', test: (p: string) => p.length >= 8 && p.length <= 128 },
+  { label: '8 to 72 characters', test: (p: string) => p.length >= 8 && p.length <= 72 },
   { label: 'Uppercase letter', test: (p: string) => /[A-Z]/.test(p) },
   { label: 'Number', test: (p: string) => /[0-9]/.test(p) },
+  { label: 'No space at the start or end', test: (p: string) => !hasEdgeSpaces(p) },
 ] as const;
 
 export function passwordScore(password: string): number {
-  let score = PASSWORD_RULES.filter(rule => rule.test(password)).length;
+  if (hasEdgeSpaces(password)) return 0;
+  let score = PASSWORD_RULES.filter(rule => rule.test(password)).length - 1;
   if (password.length >= 12) score += 1;
   if (/[^A-Za-z0-9]/.test(password)) score += 1;
   return Math.min(score, 5);

@@ -15,6 +15,9 @@
  *    used by duplicate detection.
  * 6. Builds the indexes declared on the models.
  *
+ * 7. Gives every company its unique-name key and lists companies that
+ *    share a name (nothing is renamed automatically).
+ *
  * Safe to run repeatedly. Always take a backup first (docs/DEPLOYMENT.md).
  */
 import mongoose from 'mongoose';
@@ -27,12 +30,13 @@ import {
   Lead,
   Opportunity,
   PasswordResetToken,
+  PlatformAdmin,
   RefreshToken,
   Team,
   User,
 } from '@/models';
 import { normalizePhone } from '@/models/shared';
-import { uniqueCompanySlug } from '@/models/Company.model';
+import { backfillCompanyNameKeys, uniqueCompanySlug } from '@/models/Company.model';
 
 const dryRun = process.argv.includes('--dry');
 
@@ -68,6 +72,11 @@ async function run() {
       );
     }
   }
+
+  /* ---- unique company names (v1.7) ---- */
+  const names = await backfillCompanyNameKeys(dryRun);
+  console.log(`[migrate] company name keys added: ${names.added}`);
+  for (const name of names.duplicates) console.warn(`[migrate] same name as an older company, please rename: ${name}`);
 
   const legacyTokens = await RefreshToken.collection.countDocuments({
     tokenHash: { $exists: false },
@@ -152,7 +161,7 @@ async function run() {
   console.log(`[migrate] tasks given their creator as assignee: ${unassignedTasks}`);
 
   if (!dryRun) {
-    for (const model of [Company, User, RefreshToken, PasswordResetToken, AuditLog, Team, Customer, Lead]) {
+    for (const model of [Company, User, RefreshToken, PasswordResetToken, AuditLog, Team, Customer, Lead, PlatformAdmin]) {
       await model.syncIndexes();
     }
     console.log('[migrate] indexes synced');

@@ -61,3 +61,13 @@ If the phone can't connect on the same Wi-Fi: `npx expo start --tunnel`.
 cd crm-backend-mongo && npm run typecheck && npm test && npm run build
 cd ../crm-mobile-expo && npm run typecheck && npm run lint && npm test && npx expo-doctor
 ```
+
+## 5. Master admin account (optional)
+
+Set the values in the environment, then run the script in `crm-backend-mongo`. Running it again resets the password.
+
+```powershell
+$env:MASTER_ADMIN_EMAIL = 'you@example.com'
+$env:MASTER_ADMIN_PASSWORD = 'your-own-password'
+npm run create:master-admin
+```

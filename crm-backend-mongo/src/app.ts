@@ -47,6 +47,7 @@ import teamsRoutes from '@/modules/teams/teams.routes';
 import attendanceRoutes from '@/modules/attendance/attendance.routes';
 import quotationsRoutes from '@/modules/quotations/quotations.routes';
 import targetsRoutes from '@/modules/targets/targets.routes';
+import platformRoutes from '@/modules/platform/platform.routes';
 
 /* ============================================================
    APP
@@ -224,6 +225,9 @@ app.use(
 app.use('/api/v1/attendance', attendanceRoutes);
 app.use('/api/v1/quotations', quotationsRoutes);
 app.use('/api/v1/targets', targetsRoutes);
+
+/* v1.7: master admin (all companies). Separate accounts and tokens. */
+app.use('/api/v1/platform', platformRoutes);
 
 /* ============================================================
    404 HANDLER

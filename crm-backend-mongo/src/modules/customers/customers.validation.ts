@@ -1,4 +1,6 @@
 import { z } from 'zod';
+
+import { gstinField, phoneField } from '@/utils/fields';
 import { objectId } from '@/utils/objectId';
 
 /* ============================================================
@@ -20,17 +22,11 @@ const customerFields = {
     .optional()
     .or(z.literal('')),
 
-  phone: z
-    .string()
-    .trim()
-    .max(30, 'Phone number is too long')
+  phone: phoneField
     .optional()
     .or(z.literal('')),
 
-  gstin: z
-    .string()
-    .trim()
-    .max(15, 'GSTIN cannot exceed 15 characters')
+  gstin: gstinField
     .optional()
     .or(z.literal('')),
 

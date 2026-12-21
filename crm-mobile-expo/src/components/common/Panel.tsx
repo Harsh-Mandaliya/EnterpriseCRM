@@ -61,6 +61,7 @@ export function Kpi({
   money,
   suffix,
   hint,
+  sixth,
 }: {
   label: string;
   value: number;
@@ -69,11 +70,13 @@ export function Kpi({
   money?: boolean;
   suffix?: string;
   hint?: string;
+  /** One of six tiles: rows of three on wide screens, so none is stretched. */
+  sixth?: boolean;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { kpiColumns } = useResponsive();
   return (
-    <View style={[styles.kpi, { flexBasis: kpiColumns === 4 ? '22%' : '45%' }]} accessible accessibilityLabel={`${label}: ${money ? formatCompactCurrency(value) : value}${suffix ?? ''}`}>
+    <View style={[styles.kpi, { flexBasis: kpiColumns === 4 ? (sixth ? '30%' : '22%') : '45%' }]} accessible accessibilityLabel={`${label}: ${money ? formatCompactCurrency(value) : value}${suffix ?? ''}`}>
       <View style={[styles.kpiIcon, { backgroundColor: `${color}1F` }]}>
         <Ionicons name={icon} size={16} color={color} />
       </View>

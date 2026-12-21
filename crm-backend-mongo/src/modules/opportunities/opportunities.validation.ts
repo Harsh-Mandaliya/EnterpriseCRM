@@ -1,6 +1,8 @@
 import { objectId } from '@/utils/objectId';
 import { z } from 'zod';
 
+import { line, money } from '@/utils/fields';
+
 const stage = z.enum([
   'PROSPECTING',
   'QUALIFICATION',
@@ -12,8 +14,8 @@ const stage = z.enum([
 
 export const createOpportunitySchema = z.object({
   body: z.object({
-    title: z.string().trim().min(1),
-    amount: z.number().nonnegative().default(0),
+    title: line(),
+    amount: money.default(0),
     stage: stage.default('PROSPECTING'),
     customerId: objectId.optional(),
     leadId: objectId.optional(),
@@ -24,8 +26,8 @@ export const createOpportunitySchema = z.object({
 
 export const updateOpportunitySchema = z.object({
   body: z.object({
-    title: z.string().trim().min(1).optional(),
-    amount: z.number().nonnegative().optional(),
+    title: line().optional(),
+    amount: money.optional(),
     stage: stage.optional(),
     customerId: objectId.nullable().optional(),
     leadId: objectId.nullable().optional(),

@@ -54,6 +54,7 @@ import type {
   Role,
 } from '@/types';
 
+import { hasEdgeSpaces } from '@/screens/auth/components/PasswordStrength';
 import { createThemedStyles } from '@/theme/themeStore';
 import { confirmAction } from '@/utils/confirm';
 /* ============================================================
@@ -383,8 +384,12 @@ export function UserManagementScreen() {
       return 'Enter a valid email address.';
     }
 
-    if (password.length < 8) {
-      return 'Password must contain at least 8 characters.';
+    if (hasEdgeSpaces(password)) {
+      return 'Password cannot start or end with a space.';
+    }
+
+    if (password.length < 8 || password.length > 72) {
+      return 'Password must contain 8 to 72 characters.';
     }
 
     if (!/[A-Z]/.test(password)) {

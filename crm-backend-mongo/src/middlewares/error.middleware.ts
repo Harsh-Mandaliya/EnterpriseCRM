@@ -119,6 +119,16 @@ export function errorHandler(
         'An account with this email already exists';
     }
 
+    if (field === 'nameKey') {
+      message =
+        'A company with this name is already registered';
+    }
+
+    if (field === 'slug') {
+      message =
+        'That company code is already in use';
+    }
+
     if (field === 'googleId') {
       message =
         'This Google account is already registered';

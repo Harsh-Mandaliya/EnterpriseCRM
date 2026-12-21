@@ -13,6 +13,7 @@ import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
 import type { AuthStackParamList } from '@/navigation/AuthNavigator';
 import { clearError, login } from '@/redux/slices/authSlice';
 import { AuthLayout } from '@/screens/auth/components/AuthLayout';
+import { hasEdgeSpaces } from '@/screens/auth/components/PasswordStrength';
 import { useTheme } from '@/theme/ThemeProvider';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
@@ -142,6 +143,7 @@ export function LoginScreen({ navigation }: Props) {
         returnKeyType="go"
         onSubmitEditing={handleSubmit}
         error={submitted ? passwordError : undefined}
+        hint={password && hasEdgeSpaces(password) ? 'Your password starts or ends with a space' : undefined}
         suffix={
           <Pressable
             onPress={() => setShowPassword(v => !v)}
@@ -171,7 +173,10 @@ export function LoginScreen({ navigation }: Props) {
           Your session is stored securely on this device.
         </Text>
       </View>
-          <ServerSetting />
+      <Pressable onPress={() => navigation.navigate('MasterAdminLogin')} accessibilityRole="link" hitSlop={8} style={styles.master}>
+        <Text style={[styles.link, { color: theme.colors.textMuted, fontSize: 13 }]}>Master admin sign-in</Text>
+      </Pressable>
+      <ServerSetting />
     </AuthLayout>
   );
 }
@@ -182,5 +187,6 @@ const styles = StyleSheet.create({
   forgot: { alignSelf: 'flex-end', marginTop: -6, marginBottom: 18 },
   link: { fontSize: 14, fontWeight: '700' },
   footer: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 22 },
+  master: { alignSelf: 'center', marginTop: 14 },
   secure: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 16 },
 });

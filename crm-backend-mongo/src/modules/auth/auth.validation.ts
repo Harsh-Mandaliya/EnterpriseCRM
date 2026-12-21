@@ -1,38 +1,33 @@
 import { z } from 'zod';
 
+import { cityField, companyNameField, stateField } from '@/modules/company/company.fields';
+import { newPasswordSchema } from '@/utils/password';
+
 /* ============================================================
    REGISTER COMPANY
 ============================================================ */
 
 export const registerSchema = z.object({
   body: z.object({
-    companyName: z
-      .string()
-      .trim()
-      .min(2, 'Company name is too short'),
+    companyName: companyNameField,
+
+    // Where the company is. Optional: older app versions don't send it.
+    state: stateField.optional(),
+    city: cityField.optional(),
 
     ownerName: z
       .string()
       .trim()
-      .min(2, 'Name is too short'),
+      .min(2, 'Name is too short')
+      .max(100, 'Name is too long')
+      .regex(/\p{L}/u, 'Name must contain letters'),
 
     email: z
       .string()
       .trim()
       .email('Enter a valid email'),
 
-    password: z
-      .string()
-      .min(8, 'At least 8 characters')
-      .max(128, 'At most 128 characters')
-      .regex(
-        /[A-Z]/,
-        'Needs an uppercase letter',
-      )
-      .regex(
-        /[0-9]/,
-        'Needs a number',
-      ),
+    password: newPasswordSchema,
   }),
 });
 
@@ -63,7 +58,10 @@ export const loginSchema = z.object({
         1,
         'Password is required',
       )
-      .max(128),
+      .max(
+        128,
+        'Password is too long. Remove any extra spaces and try again',
+      ),
 
     companyCode: companyCodeField,
   }),
@@ -147,12 +145,7 @@ export const resetPasswordSchema = z.object({
       .min(20, 'Reset token is invalid')
       .max(200),
 
-    password: z
-      .string()
-      .min(8, 'At least 8 characters')
-      .max(128, 'At most 128 characters')
-      .regex(/[A-Z]/, 'Needs an uppercase letter')
-      .regex(/[0-9]/, 'Needs a number'),
+    password: newPasswordSchema,
   }),
 });
 
@@ -177,12 +170,7 @@ export const changePasswordSchema = z.object({
   body: z
     .object({
       currentPassword: z.string().min(1, 'Current password is required').max(128),
-      newPassword: z
-        .string()
-        .min(8, 'At least 8 characters')
-        .max(128, 'At most 128 characters')
-        .regex(/[A-Z]/, 'Needs an uppercase letter')
-        .regex(/[0-9]/, 'Needs a number'),
+      newPassword: newPasswordSchema,
     })
     .strict(),
 });

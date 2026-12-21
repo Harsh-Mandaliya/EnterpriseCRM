@@ -1,6 +1,8 @@
 import { NextFunction, Response, Router } from 'express';
 import { z } from 'zod';
 
+import { lineItems } from '@/utils/fields';
+
 import { AuthedRequest, requireAuth } from '@/middlewares/auth.middleware';
 import { requireRole } from '@/middlewares/rbac.middleware';
 import { validate } from '@/middlewares/validate.middleware';
@@ -10,16 +12,10 @@ import { CAN_MANAGE_BUSINESS_DATA } from '@/utils/permissions';
 import { invoiceScope } from '@/utils/scope';
 import { track } from '@/utils/track';
 
-const lineItem = z.object({
-  productId: objectId.optional(),
-  description: z.string().trim().min(1),
-  quantity: z.number().min(0.01),
-  unitPrice: z.number().min(0),
-});
 const body = {
   customerId: objectId,
   opportunityId: objectId.optional(),
-  lineItems: z.array(lineItem).min(1, 'Add at least one line item'),
+  lineItems: lineItems({ productId: objectId.optional() }),
   taxRate: z.number().min(0).max(100).optional(),
   validUntil: z.string().datetime(),
   notes: z.string().trim().max(1000).optional(),

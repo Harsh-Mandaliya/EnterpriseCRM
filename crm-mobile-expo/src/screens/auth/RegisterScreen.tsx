@@ -5,7 +5,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Button } from '@/components/common/Button';
-import { InputField } from '@/components/form/fields';
+import { InputField, PickerField } from '@/components/form/fields';
 import { FadeInView } from '@/components/motion/FadeInView';
 import { rules, useForm } from '@/hooks/useForm';
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
@@ -14,12 +14,15 @@ import { clearError, register } from '@/redux/slices/authSlice';
 import { AuthLayout } from '@/screens/auth/components/AuthLayout';
 import { PASSWORD_RULES, PasswordStrength } from '@/screens/auth/components/PasswordStrength';
 import { useTheme } from '@/theme/ThemeProvider';
+import { cityRule, STATE_ITEMS } from '@/utils/india';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 type Values = {
   companyName: string;
+  state: string;
+  city: string;
   ownerName: string;
   email: string;
   password: string;
@@ -27,11 +30,15 @@ type Values = {
 };
 
 const FORM_RULES = {
-  companyName: rules.minLength('Company name', 2),
-  ownerName: rules.minLength('Your name', 2),
+  companyName: (value: string) =>
+    rules.minLength('Company name', 2)(value) ?? (/\p{L}/u.test(value) ? undefined : 'Company name must contain letters'),
+  state: rules.required('State'),
+  city: cityRule,
+  ownerName: (value: string) =>
+    rules.minLength('Your name', 2)(value) ?? (/\p{L}/u.test(value) ? undefined : 'Name must contain letters'),
   email: (value: string) => rules.required('E-mail')(value) ?? rules.email(value),
   password: (value: string) =>
-    PASSWORD_RULES.every(rule => rule.test(value)) ? undefined : 'Use 8+ characters with an uppercase letter and a number',
+    PASSWORD_RULES.every(rule => rule.test(value)) ? undefined : 'Use 8 to 72 characters with an uppercase letter and a number, and no space at the start or end',
   confirmPassword: (value: string, values: Values) =>
     !value ? 'Confirm your password' : value !== values.password ? 'Passwords do not match' : undefined,
 };
@@ -71,7 +78,7 @@ export function RegisterScreen({ navigation }: Props) {
   const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<Values>(
-    { companyName: '', ownerName: '', email: '', password: '', confirmPassword: '' },
+    { companyName: '', state: '', city: '', ownerName: '', email: '', password: '', confirmPassword: '' },
     FORM_RULES,
   );
 
@@ -81,11 +88,14 @@ export function RegisterScreen({ navigation }: Props) {
     }, [dispatch]),
   );
 
-  const stepOneValid = !FORM_RULES.companyName(form.values.companyName);
+  const stepOneValid =
+    !FORM_RULES.companyName(form.values.companyName) && !FORM_RULES.state(form.values.state) && !FORM_RULES.city(form.values.city);
 
   function next() {
     form.touch('companyName');
-    if (FORM_RULES.companyName(form.values.companyName)) return;
+    form.touch('state');
+    form.touch('city');
+    if (!stepOneValid) return;
     setStep(2);
   }
 
@@ -98,11 +108,16 @@ export function RegisterScreen({ navigation }: Props) {
     dispatch(
       register({
         companyName: form.values.companyName.trim(),
+        state: form.values.state,
+        city: form.values.city.trim(),
         ownerName: form.values.ownerName.trim(),
         email: form.values.email.trim().toLowerCase(),
         password: form.values.password,
       }),
-    );
+    ).then(result => {
+      // A taken company name is fixed on the first step.
+      if (register.rejected.match(result) && /company with this name/i.test(String(result.payload))) setStep(1);
+    });
   }
 
   const setField = <K extends keyof Values>(key: K, value: Values[K]) => {
@@ -168,6 +183,30 @@ export function RegisterScreen({ navigation }: Props) {
             autoCapitalize="words"
             maxLength={120}
             error={form.errorFor('companyName')}
+            returnKeyType="next"
+            onSubmitEditing={next}
+          />
+          <PickerField
+            label="State"
+            icon="map-outline"
+            required
+            placeholder="Choose your state"
+            items={STATE_ITEMS}
+            value={form.values.state || null}
+            onChange={v => setField('state', v ?? '')}
+            error={form.errorFor('state')}
+          />
+          <InputField
+            label="City"
+            icon="location-outline"
+            required
+            value={form.values.city}
+            onChangeText={v => setField('city', v)}
+            onBlur={() => form.touch('city')}
+            placeholder="e.g. Surat"
+            autoCapitalize="words"
+            maxLength={80}
+            error={form.errorFor('city')}
             returnKeyType="next"
             onSubmitEditing={next}
           />

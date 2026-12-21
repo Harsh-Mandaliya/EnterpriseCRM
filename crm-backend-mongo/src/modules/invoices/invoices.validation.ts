@@ -1,30 +1,27 @@
 import { z } from 'zod';
+
+import { dateField, lineItems, longText } from '@/utils/fields';
 import { objectId } from '@/utils/objectId';
 
-const lineItemSchema = z.object({
-  productId: objectId.optional(),
-  description: z.string().trim().min(1),
-  quantity: z.number().min(0.01),
-  unitPrice: z.number().min(0),
-});
+const invoiceLines = lineItems({ productId: objectId.optional() });
 
 export const createInvoiceSchema = z.object({
   body: z.object({
     customerId: objectId,
-    lineItems: z.array(lineItemSchema).min(1, 'Add at least one line item'),
+    lineItems: invoiceLines,
     taxRate: z.number().min(0).max(100).optional(),
-    dueDate: z.string(),
-    notes: z.string().trim().optional(),
+    dueDate: dateField,
+    notes: longText.optional(),
   }),
 });
 
 export const updateInvoiceSchema = z.object({
   body: z.object({
     customerId: objectId.optional(),
-    lineItems: z.array(lineItemSchema).min(1).optional(),
+    lineItems: invoiceLines.optional(),
     taxRate: z.number().min(0).max(100).optional(),
-    dueDate: z.string().optional(),
-    notes: z.string().trim().optional(),
+    dueDate: dateField.optional(),
+    notes: longText.optional(),
   }),
 });
 

@@ -1,6 +1,8 @@
 import { objectId } from '@/utils/objectId';
 import { z } from 'zod';
 
+import { line, phoneField } from '@/utils/fields';
+
 const leadSource = z.enum([
   'WEBSITE',
   'REFERRAL',
@@ -20,9 +22,9 @@ const leadStatus = z.enum([
 
 export const createLeadSchema = z.object({
   body: z.object({
-    name: z.string().trim().min(1),
+    name: line(),
     email: z.string().trim().email().optional().or(z.literal('')),
-    phone: z.string().trim().optional(),
+    phone: phoneField.optional().or(z.literal('')),
     source: leadSource.default('OTHER'),
     customerId: objectId.optional(),
     assignedToId: objectId.optional(),
@@ -33,9 +35,9 @@ export const createLeadSchema = z.object({
 
 export const updateLeadSchema = z.object({
   body: z.object({
-    name: z.string().trim().min(1).optional(),
+    name: line().optional(),
     email: z.string().trim().email().optional().or(z.literal('')),
-    phone: z.string().trim().optional(),
+    phone: phoneField.optional().or(z.literal('')),
     source: leadSource.optional(),
     status: leadStatus.optional(),
     score: z.number().int().min(0).max(100).optional(),

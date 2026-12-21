@@ -6,6 +6,7 @@ import opportunitiesReducer from '@/redux/slices/opportunitiesSlice';
 import activitiesReducer from '@/redux/slices/activitiesSlice';
 import usersReducer from '@/redux/slices/usersSlice';
 import brandingReducer from '@/redux/slices/brandingSlice';
+import platformReducer from '@/redux/slices/platformSlice';
 
 export const store = configureStore({
   reducer: {
@@ -15,6 +16,7 @@ export const store = configureStore({
     activities: activitiesReducer,
     users: usersReducer,
     branding: brandingReducer,
+    platform: platformReducer,
   },
 });
 

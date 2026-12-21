@@ -77,3 +77,7 @@ Legend: ✅ allowed · 🔍 within scope (above) · ❌ denied (403, or 404 for 
 
 - **Every role** can edit its own name, phone, job title and e-mail, and change its own password. Nobody can change their own role, company or active state.
 - **Employee** works on tasks, calendar and alerts and can view the product list, team, own activity and reports. The app has no customer, lead, deal or invoice screens for an Employee, and the server returns none of those records to them.
+
+## v1.7 — master admin
+
+Not a company role. A master admin runs the CRM itself, sees every company read-only through `/platform`, and cannot sign in to a company. No company role, including OWNER, can reach `/platform`.

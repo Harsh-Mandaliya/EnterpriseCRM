@@ -3,6 +3,8 @@ import { AuthTokens, Me } from '@/types';
 
 export async function register(input: {
   companyName: string;
+  state?: string;
+  city?: string;
   ownerName: string;
   email: string;
   password: string;

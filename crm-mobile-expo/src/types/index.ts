@@ -114,6 +114,9 @@ export interface BrandingResponse {
     timezone: string;
     locale: string;
     currency: string;
+    /** v1.7: where the company is. */
+    state?: string | null;
+    city?: string | null;
     /** Printed on invoices and receipts (v1.4). */
     billing?: CompanyBilling;
   };
@@ -131,6 +134,8 @@ export type BrandingUpdate = Partial<
 
 export interface CompanyProfileUpdate {
   name?: string;
+  state?: string;
+  city?: string;
   slug?: string;
   timezone?: string;
   locale?: string;

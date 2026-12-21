@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test --test-concurrency=1 \"tests/**/*.test.ts\"",
     "migrate": "tsx scripts/migrate.ts",
+    "create:master-admin": "tsx scripts/create-master-admin.ts",
     "seed:demo": "tsx scripts/seed-demo.ts",
     "seed:more": "tsx scripts/seed-more.ts",
     "backfill:worklog": "tsx scripts/backfill-worklog.ts",

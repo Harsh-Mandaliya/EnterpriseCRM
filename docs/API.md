@@ -44,6 +44,19 @@ Role rules: see [ROLE_PERMISSIONS.md](ROLE_PERMISSIONS.md).
 
 Password policy: 8–128 characters, at least one uppercase letter and one number.
 
+## Master admin (`/platform`) — own accounts and tokens, read-only
+
+| Method | Path | What |
+|---|---|---|
+| POST | `/platform/auth/login` | `{ email, password }` → `{ accessToken, admin }` (8 hours) |
+| POST | `/platform/auth/logout`, `/platform/auth/change-password` | ends every older token |
+| GET | `/platform/me`, `/platform/overview` | account; totals for all companies |
+| GET | `/platform/companies` | `search, state (or none), city, sort=newest\|name\|revenue\|staff, page, pageSize` |
+| GET | `/platform/companies/:id`, `/platform/companies/:id/activity` | one company; its work log |
+| GET | `/platform/people` | `companyId, role, search, page, pageSize` |
+
+Company tokens are refused here and master admin tokens are refused everywhere else (401).
+
 ## Company & branding (`/company`)
 
 | Method | Path | Who | Body |

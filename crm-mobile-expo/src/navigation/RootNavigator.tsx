@@ -56,6 +56,10 @@ import {
   EmployeeNavigator,
 } from '@/navigation/EmployeeNavigator';
 
+import { PlatformNavigator } from '@/navigation/PlatformNavigator';
+import { setOnPlatformExpired } from '@/api/platform.api';
+import { platformExpired, platformHydrate } from '@/redux/slices/platformSlice';
+
 import { useTheme } from '@/theme/ThemeProvider';
 import { createThemedStyles } from '@/theme/themeStore';
 import { colors } from '@/theme/colors';
@@ -91,6 +95,7 @@ const AUTH_LINKING: LinkingOptions<AuthStackParamList> = {
       Register: 'register',
       ForgotPassword: 'forgot-password',
       ResetPassword: 'reset-password',
+      MasterAdminLogin: 'master-admin',
     },
   },
 };
@@ -119,6 +124,10 @@ export function RootNavigator() {
     state => state.auth.user,
   );
 
+  const platform = useAppSelector(
+    state => state.platform,
+  );
+
 
   /* ==========================================================
      NAVIGATION STATE ACROSS THEME CHANGES
@@ -133,7 +142,7 @@ export function RootNavigator() {
 
   const navigationState = useRef<NavigationState | undefined>(undefined);
 
-  const sessionKey = `${authStatus}:${user?.id ?? '-'}:${user?.role ?? '-'}`;
+  const sessionKey = `${platform.admin?.id ?? '-'}:${authStatus}:${user?.id ?? '-'}:${user?.role ?? '-'}`;
   const lastSessionKey = useRef(sessionKey);
 
   if (lastSessionKey.current !== sessionKey) {
@@ -177,7 +186,10 @@ export function RootNavigator() {
       dispatch(
         hydrateSession(),
       );
+      dispatch(platformHydrate());
     });
+
+    setOnPlatformExpired(() => dispatch(platformExpired()));
 
     setOnSessionExpired(() => {
 
@@ -196,6 +208,7 @@ export function RootNavigator() {
 
   if (
     !splashShown ||
+    !platform.ready ||
     authStatus === 'idle' ||
     authStatus === 'loading' ||
     (authStatus === 'authenticated' && !user)
@@ -210,8 +223,9 @@ export function RootNavigator() {
      Unknown roles fall back to the sign-in flow.
   ========================================================== */
 
-  const Navigator =
-    authStatus === 'authenticated' && user
+  const Navigator = platform.admin
+    ? PlatformNavigator
+    : authStatus === 'authenticated' && user
       ? ROLE_NAVIGATORS[user.role] ?? AuthNavigator
       : AuthNavigator;
 
