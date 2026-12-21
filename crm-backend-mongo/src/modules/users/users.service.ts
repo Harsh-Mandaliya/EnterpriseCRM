@@ -3,11 +3,14 @@ import type { AuthUser } from '@/middlewares/auth.middleware';
 import { hashPassword } from '@/utils/hash';
 import { ApiError } from '@/utils/apiError';
 import { audit } from '@/utils/audit';
+import { assertUserSlot } from '@/modules/platform/access';
 import { removeUserFromTeams } from '@/modules/teams/teams.service';
 import {
   canManageUserWithRole,
   type RoleName,
 } from '@/utils/permissions';
+
+const activeUsers = (companyId: string) => User.countDocuments({ companyId, isActive: true });
 
 export async function listUsers(companyId: string) {
   const users = await User.find({ companyId }).sort({ createdAt: 1 });
@@ -30,6 +33,8 @@ export async function createUser(
 
   const existing = await User.exists({ email: input.email.toLowerCase() });
   if (existing) throw ApiError.conflict('Email already in use');
+
+  await assertUserSlot(actor.companyId, await activeUsers(actor.companyId));
 
   const passwordHash = await hashPassword(input.password);
   const user = await User.create({
@@ -83,6 +88,10 @@ export async function updateUser(
 
   if (input.isActive === false && (isSelf || existing.role === 'OWNER')) {
     throw ApiError.badRequest('This account cannot be deactivated');
+  }
+
+  if (input.isActive && !existing.isActive) {
+    await assertUserSlot(actor.companyId, await activeUsers(actor.companyId));
   }
 
   const changes: Record<string, unknown> = {};

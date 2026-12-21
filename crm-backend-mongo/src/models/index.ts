@@ -24,3 +24,4 @@ export { AuditLog } from '@/models/AuditLog.model';
 export { Team } from '@/models/Team.model';
 export { Attendance, LeaveRequest, Quotation, SalesTarget } from '@/models/Work.model';
 export { PlatformAdmin } from '@/models/PlatformAdmin.model';
+export { CompanyAccess, CompanyRequest, Plan, PlanInvoice, PlatformLog, Subscription } from '@/models/Subscription.model';

@@ -9,6 +9,8 @@ import { Kpi, KpiRow } from '@/components/common/Panel';
 import { ScreenState } from '@/components/common/ScreenState';
 import { StatusBadge, type BadgeTone } from '@/components/common/StatusBadge';
 import { HeroHeader } from '@/components/graphics/HeroHeader';
+
+export { HeaderButton } from '@/components/graphics/HeroHeader';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { SkeletonCard } from '@/components/motion/Skeleton';
 import { useResponsive } from '@/hooks/useResponsive';
@@ -130,7 +132,7 @@ export function PlatformPage({
   const layout = useResponsive();
   return (
     <View style={styles.screen}>
-      <HeroHeader title={title} subtitle={subtitle} icon={icon} onBack={onBack} right={right} compact />
+      <HeroHeader title={title} subtitle={subtitle} icon={icon} onBack={onBack} right={right} />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingHorizontal: layout.gutter, maxWidth: layout.maxWidth }]}
         keyboardShouldPersistTaps="handled"
@@ -140,16 +142,6 @@ export function PlatformPage({
         {error ? <ScreenState kind="error" message={error} onRetry={onReload} /> : loaded ? children : [0, 1, 2].map(i => <SkeletonCard key={i} lines={3} />)}
       </ScrollView>
     </View>
-  );
-}
-
-export function HeaderButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
-  const theme = useTheme();
-  const styles = useThemedStyles(makeStyles);
-  return (
-    <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={styles.headerBtn}>
-      <Ionicons name={icon} size={18} color={theme.colors.onPrimary} />
-    </PressableScale>
   );
 }
 
@@ -268,7 +260,6 @@ const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: theme.colors.background },
     content: { width: '100%', alignSelf: 'center', paddingTop: 16, paddingBottom: 40 },
-    headerBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)', marginLeft: 8 },
     search: {
       flexDirection: 'row',
       alignItems: 'center',

@@ -16,6 +16,7 @@ import { ChangePasswordScreen } from '@/screens/settings/ChangePasswordScreen';
 import { InvoiceDetailScreen } from '@/screens/invoices/InvoiceDetailScreen';
 
 import type { AppStackParamList } from '@/navigation/types';
+import { StackHeader } from '@/components/graphics/HeroHeader';
 
 import {
   createNativeStackNavigator,
@@ -125,24 +126,7 @@ export function ManagerNavigator() {
     <Stack.Navigator
       initialRouteName="ManagerDashboard"
       screenOptions={{
-        headerStyle: {
-          backgroundColor:
-            colors.surface,
-        },
-
-        headerTintColor:
-          colors.text,
-
-        headerTitleStyle: {
-          fontSize: 18,
-          fontWeight: '700',
-          color: colors.text,
-        },
-
-        headerShadowVisible:
-          false,
-
-        headerBackTitle: '',
+        header: props => <StackHeader {...props} />,
 
         animation:
           'slide_from_right',
@@ -266,7 +250,7 @@ export function ManagerNavigator() {
         component={
           ProfileScreen
         }
-        options={{
+        options={{ headerShown: false,
           title: 'Profile',
         }}
       />
@@ -351,6 +335,7 @@ export function ManagerNavigator() {
           ProductListScreen
         }
         options={{
+          headerShown: false,
           title: 'Products',
         }}
       />
@@ -365,6 +350,7 @@ export function ManagerNavigator() {
           InvoiceListScreen
         }
         options={{
+          headerShown: false,
           title: 'Invoices',
         }}
       />
@@ -395,6 +381,7 @@ export function ManagerNavigator() {
           PaymentListScreen
         }
         options={{
+          headerShown: false,
           title: 'Payments',
         }}
       />

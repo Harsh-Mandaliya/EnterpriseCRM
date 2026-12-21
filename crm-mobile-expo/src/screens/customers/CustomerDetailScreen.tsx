@@ -16,7 +16,7 @@ import { InfoRow, Kpi, KpiRow, Panel, ActionButton } from '@/components/common/P
 import { ScreenState } from '@/components/common/ScreenState';
 import { SegmentedControl } from '@/components/common/SegmentedControl';
 import { StatusBadge } from '@/components/common/StatusBadge';
-import { HeroHeader } from '@/components/graphics/HeroHeader';
+import { HeaderButton, HeroHeader } from '@/components/graphics/HeroHeader';
 import { formatCompactCurrency } from '@/components/motion/AnimatedNumber';
 import { FadeInView } from '@/components/motion/FadeInView';
 import { PressableScale } from '@/components/motion/PressableScale';
@@ -30,6 +30,7 @@ import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { Theme } from '@/theme/types';
 import type { Activity, CalendarEvent, Customer, Invoice, Opportunity, Payment } from '@/types';
 import { exportPdf, inr, longDate, reportHtml } from '@/utils/pdf';
+import { useModules } from '@/utils/modules';
 import { useCan } from '@/utils/permissions';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'CustomerDetail'>;
@@ -67,6 +68,7 @@ export function CustomerDetailScreen({ navigation, route }: Props) {
   const canEdit = useCan('customer.create');
   const canInvoice = useCan('invoice.create');
   const canDeal = useCan('deal.create');
+  const has = useModules();
   const company = usePdfCompany();
 
   const [customer, setCustomer] = useState<Customer | null>(null);
@@ -189,9 +191,7 @@ export function CustomerDetailScreen({ navigation, route }: Props) {
       onBack={navigation.canGoBack() ? navigation.goBack : undefined}
       right={
         canEdit && customer ? (
-          <PressableScale onPress={() => navigation.navigate('CustomerForm', { customer })} accessibilityRole="button" accessibilityLabel="Edit customer" style={styles.headerBtn}>
-            <Ionicons name="create-outline" size={18} color={theme.colors.onPrimary} />
-          </PressableScale>
+          <HeaderButton icon="create-outline" label="Edit customer" onPress={() => navigation.navigate('CustomerForm', { customer })} />
         ) : undefined
       }
     />
@@ -243,7 +243,7 @@ export function CustomerDetailScreen({ navigation, route }: Props) {
               {[customer.phone, customer.email].filter(Boolean).join(' · ') || 'No contact details'}
             </Text>
             <View style={{ flexDirection: 'row', marginTop: 6 }}>
-              <StatusBadge label={health.label} tone={health.tone} />
+              {has('invoices') ? <StatusBadge label={health.label} tone={health.tone} /> : null}
             </View>
           </View>
         </FadeInView>
@@ -262,10 +262,12 @@ export function CustomerDetailScreen({ navigation, route }: Props) {
         </ScrollView>
 
         <KpiRow>
+          {has('invoices') ? <>
           <Kpi label="Total billed" value={totals.billed} money icon="receipt-outline" color={theme.colors.primary} />
           <Kpi label="Paid" value={totals.paid} money icon="checkmark-circle-outline" color={theme.colors.success} />
           <Kpi label="Outstanding" value={totals.outstanding} money icon="hourglass-outline" color={totals.overdue ? theme.colors.danger : theme.colors.warning} hint={totals.overdue ? `${formatCompactCurrency(totals.overdue)} overdue` : undefined} />
-          <Kpi label="Open deals" value={openValue} money icon="git-branch-outline" color={theme.colors.accent} hint={`${openDeals.length} open · ${formatCompactCurrency(wonValue)} won`} />
+          </> : null}
+          {has('deals') ? <Kpi label="Open deals" value={openValue} money icon="git-branch-outline" color={theme.colors.accent} hint={`${openDeals.length} open · ${formatCompactCurrency(wonValue)} won`} /> : null}
         </KpiRow>
 
         <SegmentedControl<Tab>
@@ -274,8 +276,8 @@ export function CustomerDetailScreen({ navigation, route }: Props) {
           onChange={setTab}
           options={[
             { value: 'overview', label: 'Overview' },
-            { value: 'deals', label: `Deals (${deals.length})` },
-            { value: 'billing', label: `Billing (${invoices.length})` },
+            ...(has('deals') ? [{ value: 'deals' as Tab, label: `Deals (${deals.length})` }] : []),
+            ...(has('invoices') ? [{ value: 'billing' as Tab, label: `Billing (${invoices.length})` }] : []),
             { value: 'activity', label: 'Activity' },
           ]}
         />
@@ -285,7 +287,7 @@ export function CustomerDetailScreen({ navigation, route }: Props) {
           <>
             <ResponsiveGrid>
             <Panel title="Account health" icon="pulse-outline">
-              <Text style={styles.body}>{health.text}</Text>
+              {has('invoices') ? <Text style={styles.body}>{health.text}</Text> : null}
               {pendingTasks.length ? <Text style={[styles.body, { marginTop: 6 }]}>{pendingTasks.length} open task(s) for this customer.</Text> : null}
               {upcoming[0] ? (
                 <Text style={[styles.body, { marginTop: 6 }]}>
@@ -303,7 +305,7 @@ export function CustomerDetailScreen({ navigation, route }: Props) {
               {customer.notes ? <Text style={styles.notes}>{customer.notes}</Text> : null}
             </Panel>
             </ResponsiveGrid>
-            <ActionButton label="Download statement (PDF)" icon="download-outline" onPress={exportStatement} busy={exporting} />
+            {has('invoices') ? <ActionButton label="Download statement (PDF)" icon="download-outline" onPress={exportStatement} busy={exporting} /> : null}
           </>
         ) : null}
 
@@ -428,7 +430,6 @@ function makeStyles(theme: Theme) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: theme.colors.background },
     content: { padding: 16, paddingBottom: 60, width: '100%', maxWidth: 860, alignSelf: 'center' },
-    headerBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)' },
     identity: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: theme.colors.surface, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, padding: 16 },
     avatar: { width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
     avatarText: { color: theme.colors.onPrimary, fontSize: 20, fontWeight: '800' },

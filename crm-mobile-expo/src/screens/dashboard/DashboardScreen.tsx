@@ -24,6 +24,7 @@ import {
 } from '@/screens/dashboard/DashboardKit';
 import { RoleWorkspace } from '@/screens/dashboard/RoleWorkspace';
 import { useTheme } from '@/theme/ThemeProvider';
+import { useModules } from '@/utils/modules';
 
 export { greeting, lastMonths } from '@/screens/dashboard/DashboardKit';
 
@@ -53,44 +54,63 @@ async function loadOwner() {
 
 /** Owner home: today, the money, what needs attention, the team, then the owner workspace. */
 export function DashboardScreen({ navigation }: Props) {
+  const has = useModules();
   const theme = useTheme();
   return (
     <DashboardPage navigation={navigation} icon="speedometer-outline" roleLabel="Owner" load={loadOwner} urgent={d => d.attention.filter(a => a.severity === 'high').length}>
       {({ summary, money, revenue, attention, team, work, briefing }) => (
         <>
-          <TodayCard
-            icon="sunny-outline"
-            label="Today’s sales"
-            value={formatCompactCurrency(summary?.todaysSales.total ?? 0)}
-            meta={`${summary?.todaysSales.orderCount ?? 0} deal(s) won · ${summary?.todaysVisits ?? 0} actions logged today · ${attention.filter(a => a.severity === 'high').length} urgent item(s)`}
-            onPress={() => navigation.navigate('Pipeline')}
-          />
+          {has('deals') ? (
+            <TodayCard
+              icon="sunny-outline"
+              label="Today’s sales"
+              value={formatCompactCurrency(summary?.todaysSales.total ?? 0)}
+              meta={`${summary?.todaysSales.orderCount ?? 0} deal(s) won · ${summary?.todaysVisits ?? 0} actions logged today · ${attention.filter(a => a.severity === 'high').length} urgent item(s)`}
+              onPress={() => navigation.navigate('Pipeline')}
+            />
+          ) : null}
 
-          <SectionTitle>Business overview</SectionTitle>
+          {has('deals') || has('invoices') ? <SectionTitle>Business overview</SectionTitle> : null}
           <KpiRow>
-            <Kpi label="Won this month" value={summary?.monthlySales.total ?? 0} money icon="trophy-outline" color={theme.colors.success} hint={`${summary?.monthlySales.orderCount ?? 0} deal(s)`} />
-            <Kpi label="Money owed" value={money?.totals.outstanding ?? 0} money icon="wallet-outline" color={theme.colors.warning} hint={money?.totals.overdue ? `${formatCompactCurrency(money.totals.overdue)} overdue` : undefined} />
-            <Kpi label="Open pipeline" value={summary?.pipeline.expectedRevenue ?? 0} money icon="git-branch-outline" color={theme.colors.info} hint={`${summary?.pipeline.openOpportunityCount ?? 0} open deal(s)`} />
-            <Kpi label="Collected" value={money?.totals.collectionRate ?? 0} suffix="%" icon="checkmark-done-outline" color={theme.colors.primary} hint="of all invoiced" />
+            {has('deals') ? (
+              <Kpi label="Won this month" value={summary?.monthlySales.total ?? 0} money icon="trophy-outline" color={theme.colors.success} hint={`${summary?.monthlySales.orderCount ?? 0} deal(s)`} />
+            ) : null}
+            {has('invoices') ? (
+              <Kpi label="Money owed" value={money?.totals.outstanding ?? 0} money icon="wallet-outline" color={theme.colors.warning} hint={money?.totals.overdue ? `${formatCompactCurrency(money.totals.overdue)} overdue` : undefined} />
+            ) : null}
+            {has('deals') ? (
+              <Kpi label="Open pipeline" value={summary?.pipeline.expectedRevenue ?? 0} money icon="git-branch-outline" color={theme.colors.info} hint={`${summary?.pipeline.openOpportunityCount ?? 0} open deal(s)`} />
+            ) : null}
+            {has('invoices') ? (
+              <Kpi label="Collected" value={money?.totals.collectionRate ?? 0} suffix="%" icon="checkmark-done-outline" color={theme.colors.primary} hint="of all invoiced" />
+            ) : null}
           </KpiRow>
 
           <BriefingCard briefing={briefing} onPress={() => navigation.navigate('AiCenter')} />
 
           <SectionTitle>Money & sales</SectionTitle>
           <ResponsiveGrid>
-            <RevenuePanel rows={revenue} onMore={() => navigation.navigate('Reports')} />
-            <MoneyOwedPanel money={money} onMore={() => navigation.navigate('InvoiceList')} />
-            <TopCustomersPanel
-              customers={(summary?.topCustomers ?? []).map(c => ({ id: c.customerId, name: c.customerName, value: c.totalRevenue }))}
-              onOpen={(customerId, customerName) => navigation.navigate('CustomerDetail', { customerId, customerName })}
-              onMore={() => navigation.navigate('CustomerList')}
-            />
+            {has('reports') ? (
+              <RevenuePanel rows={revenue} onMore={() => navigation.navigate('Reports')} />
+            ) : null}
+            {has('invoices') ? (
+              <MoneyOwedPanel money={money} onMore={() => navigation.navigate('InvoiceList')} />
+            ) : null}
+            {has('deals') ? (
+              <TopCustomersPanel
+                customers={(summary?.topCustomers ?? []).map(c => ({ id: c.customerId, name: c.customerName, value: c.totalRevenue }))}
+                onOpen={(customerId, customerName) => navigation.navigate('CustomerDetail', { customerId, customerName })}
+                onMore={() => navigation.navigate('CustomerList')}
+              />
+            ) : null}
             <AttentionPanel items={attention} onMore={() => navigation.navigate('NotificationList')} />
           </ResponsiveGrid>
 
           <SectionTitle>Team</SectionTitle>
           <ResponsiveGrid>
-            <TeamPanel team={team} onMore={() => navigation.navigate('TeamActivity')} />
+            {has('reports') ? (
+              <TeamPanel team={team} onMore={() => navigation.navigate('TeamActivity')} />
+            ) : null}
             <ActivityPanel work={work} onMore={() => navigation.navigate('TeamActivity')} />
           </ResponsiveGrid>
 

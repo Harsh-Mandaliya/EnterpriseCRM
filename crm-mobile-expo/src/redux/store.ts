@@ -4,7 +4,6 @@ import authReducer from '@/redux/slices/authSlice';
 import leadsReducer from '@/redux/slices/leadsSlice';
 import opportunitiesReducer from '@/redux/slices/opportunitiesSlice';
 import activitiesReducer from '@/redux/slices/activitiesSlice';
-import usersReducer from '@/redux/slices/usersSlice';
 import brandingReducer from '@/redux/slices/brandingSlice';
 import platformReducer from '@/redux/slices/platformSlice';
 
@@ -14,7 +13,6 @@ export const store = configureStore({
     leads: leadsReducer,
     opportunities: opportunitiesReducer,
     activities: activitiesReducer,
-    users: usersReducer,
     branding: brandingReducer,
     platform: platformReducer,
   },

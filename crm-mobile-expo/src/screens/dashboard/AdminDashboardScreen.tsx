@@ -14,6 +14,7 @@ import type { AppStackParamList } from '@/navigation/types';
 import { ActivityPanel, AttentionPanel, DashboardPage, MoneyOwedPanel, RevenuePanel, SectionTitle, settled, TodayCard } from '@/screens/dashboard/DashboardKit';
 import { RoleWorkspace } from '@/screens/dashboard/RoleWorkspace';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
+import { useModules } from '@/utils/modules';
 import type { Theme } from '@/theme/types';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'AdminDashboard'>;
@@ -42,6 +43,7 @@ async function loadAdmin() {
 
 /** Admin home: people and access first, then operations (attendance, approvals, money) and the workspace. */
 export function AdminDashboardScreen({ navigation }: Props) {
+  const has = useModules();
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
   const meId = useAppSelector(state => state.auth.user?.id);
@@ -55,20 +57,26 @@ export function AdminDashboardScreen({ navigation }: Props) {
         const others = Math.max(0, summary.totalUsers - summary.managerUsers - summary.salesUsers - summary.employeeUsers);
         return (
           <>
-            <TodayCard
-              icon="finger-print-outline"
-              label="People in today"
-              value={`${present} of ${total}`}
-              meta={`${attendance?.summary.leave ?? 0} on leave · ${attendance?.summary.absent ?? 0} not in yet · ${pending.length} leave request(s) waiting`}
-              progress={total ? (present / total) * 100 : null}
-              onPress={() => navigation.navigate('Attendance', { tab: 'team' })}
-            />
+            {has('attendance') ? (
+              <TodayCard
+                icon="finger-print-outline"
+                label="People in today"
+                value={`${present} of ${total}`}
+                meta={`${attendance?.summary.leave ?? 0} on leave · ${attendance?.summary.absent ?? 0} not in yet · ${pending.length} leave request(s) waiting`}
+                progress={total ? (present / total) * 100 : null}
+                onPress={() => navigation.navigate('Attendance', { tab: 'team' })}
+              />
+            ) : null}
 
             <SectionTitle>Company overview</SectionTitle>
             <KpiRow>
               <Kpi label="Active users" value={summary.activeUsers} icon="people-outline" color={theme.colors.primary} hint={`of ${summary.totalUsers} total`} />
-              <Kpi label="Open leads" value={summary.openLeads} icon="person-add-outline" color={theme.colors.info} />
-              <Kpi label="Open pipeline" value={summary.pipelineRevenue} money icon="git-branch-outline" color={theme.colors.success} hint={`${summary.openDeals} open deal(s)`} />
+              {has('leads') ? (
+                <Kpi label="Open leads" value={summary.openLeads} icon="person-add-outline" color={theme.colors.info} />
+              ) : null}
+              {has('deals') ? (
+                <Kpi label="Open pipeline" value={summary.pipelineRevenue} money icon="git-branch-outline" color={theme.colors.success} hint={`${summary.openDeals} open deal(s)`} />
+              ) : null}
               <Kpi label="Pending tasks" value={summary.pendingTasks} icon="checkbox-outline" color={summary.pendingTasks ? theme.colors.warning : theme.colors.textMuted} />
             </KpiRow>
 
@@ -87,32 +95,38 @@ export function AdminDashboardScreen({ navigation }: Props) {
                 />
               </Panel>
 
-              <Panel title="Leave waiting for a decision" icon="shield-checkmark-outline" subtitle={`${pending.length} request(s)`} action={{ label: 'Approvals', onPress: () => navigation.navigate('Attendance', { tab: 'approvals' }) }}>
-                {pending.length === 0 ? (
-                  <Text style={styles.empty}>Nothing waiting. You are up to date.</Text>
-                ) : (
-                  pending.slice(0, 4).map(l => (
-                    <View key={l.id} style={styles.row}>
-                      <View style={{ flex: 1 }}>
-                        <Text style={styles.rowTitle}>{l.user?.name ?? 'Someone'}</Text>
-                        <Text style={styles.rowMeta} numberOfLines={1}>
-                          {l.fromDate} to {l.toDate} · {l.days} day(s) · {l.reason}
-                        </Text>
+              {has('attendance') ? (
+                <Panel title="Leave waiting for a decision" icon="shield-checkmark-outline" subtitle={`${pending.length} request(s)`} action={{ label: 'Approvals', onPress: () => navigation.navigate('Attendance', { tab: 'approvals' }) }}>
+                  {pending.length === 0 ? (
+                    <Text style={styles.empty}>Nothing waiting. You are up to date.</Text>
+                  ) : (
+                    pending.slice(0, 4).map(l => (
+                      <View key={l.id} style={styles.row}>
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.rowTitle}>{l.user?.name ?? 'Someone'}</Text>
+                          <Text style={styles.rowMeta} numberOfLines={1}>
+                            {l.fromDate} to {l.toDate} · {l.days} day(s) · {l.reason}
+                          </Text>
+                        </View>
                       </View>
-                    </View>
-                  ))
-                )}
-                <View style={{ marginTop: 10 }}>
-                  <ActionButton label="Roles & permissions" icon="key-outline" variant="outline" onPress={() => navigation.navigate('RolesPermissions')} />
-                </View>
-              </Panel>
+                    ))
+                  )}
+                  <View style={{ marginTop: 10 }}>
+                    <ActionButton label="Roles & permissions" icon="key-outline" variant="outline" onPress={() => navigation.navigate('RolesPermissions')} />
+                  </View>
+                </Panel>
+              ) : null}
             </ResponsiveGrid>
 
             <SectionTitle>Operations</SectionTitle>
             <ResponsiveGrid>
               <AttentionPanel items={attention} onMore={() => navigation.navigate('NotificationList')} />
-              <MoneyOwedPanel money={money} onMore={() => navigation.navigate('InvoiceList')} />
-              <RevenuePanel rows={revenue} onMore={() => navigation.navigate('Reports')} />
+              {has('invoices') ? (
+                <MoneyOwedPanel money={money} onMore={() => navigation.navigate('InvoiceList')} />
+              ) : null}
+              {has('reports') ? (
+                <RevenuePanel rows={revenue} onMore={() => navigation.navigate('Reports')} />
+              ) : null}
               <ActivityPanel work={work} onMore={() => navigation.navigate('TeamActivity')} />
             </ResponsiveGrid>
 

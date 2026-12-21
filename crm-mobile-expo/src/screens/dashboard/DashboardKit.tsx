@@ -10,7 +10,7 @@ import { DonutChart } from '@/components/charts/DonutChart';
 import { FunnelChart } from '@/components/charts/FunnelChart';
 import { MeterRow, Panel, type IconName } from '@/components/common/Panel';
 import { ScreenState } from '@/components/common/ScreenState';
-import { HeroHeader } from '@/components/graphics/HeroHeader';
+import { HeaderButton, HeroHeader } from '@/components/graphics/HeroHeader';
 import { formatCompactCurrency } from '@/components/motion/AnimatedNumber';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { SkeletonCard } from '@/components/motion/Skeleton';
@@ -120,17 +120,8 @@ export function DashboardPage<T>({
       onBack={back}
       right={
         <View style={styles.headerBtns}>
-          <PressableScale onPress={() => navigation.navigate('NotificationList')} accessibilityRole="button" accessibilityLabel={`Alerts${count ? `, ${count} urgent` : ''}`} style={styles.headerBtn}>
-            <Ionicons name="notifications-outline" size={18} color={theme.colors.onPrimary} />
-            {count ? (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{count > 9 ? '9+' : count}</Text>
-              </View>
-            ) : null}
-          </PressableScale>
-          <PressableScale onPress={() => navigation.navigate('Profile')} accessibilityRole="button" accessibilityLabel="My profile" style={styles.headerBtn}>
-            <Ionicons name="person-outline" size={18} color={theme.colors.onPrimary} />
-          </PressableScale>
+          <HeaderButton icon="notifications-outline" label={`Alerts${count ? `, ${count} urgent` : ''}`} badge={count} onPress={() => navigation.navigate('NotificationList')} />
+          <HeaderButton icon="person-outline" label="My profile" onPress={() => navigation.navigate('Profile')} />
         </View>
       }
     />
@@ -434,9 +425,6 @@ function makeStyles(theme: Theme) {
     screen: { flex: 1, backgroundColor: theme.colors.background },
     content: { paddingTop: 16, paddingBottom: 60, width: '100%', alignSelf: 'center' },
     headerBtns: { flexDirection: 'row', gap: 8 },
-    headerBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)' },
-    badge: { position: 'absolute', top: -3, right: -3, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.danger },
-    badgeText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
     today: { backgroundColor: theme.colors.surface, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, padding: 14 },
     todayRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     todayIcon: { width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.primaryLight },

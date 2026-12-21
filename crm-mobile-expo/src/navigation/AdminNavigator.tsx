@@ -17,6 +17,8 @@ import { ChangePasswordScreen } from '@/screens/settings/ChangePasswordScreen';
 import { InvoiceDetailScreen } from '@/screens/invoices/InvoiceDetailScreen';
 
 import type { AppStackParamList } from '@/navigation/types';
+import { PlanBillingScreen } from '@/screens/settings/PlanBillingScreen';
+import { StackHeader } from '@/components/graphics/HeroHeader';
 import {
   createNativeStackNavigator,
 } from '@react-navigation/native-stack';
@@ -180,18 +182,7 @@ export function AdminNavigator() {
     <Stack.Navigator
       initialRouteName="AdminDashboard"
       screenOptions={{
-        headerStyle: {
-          backgroundColor: colors.surface,
-        },
-
-        headerTintColor: colors.text,
-
-        headerTitleStyle: {
-          fontSize: 17,
-          fontWeight: '700',
-        },
-
-        headerShadowVisible: false,
+        header: props => <StackHeader {...props} />,
 
         animation: 'slide_from_right',
       }}
@@ -221,6 +212,7 @@ export function AdminNavigator() {
           UserManagementScreen
         }
         options={{
+          headerShown: false,
           title: 'User Management',
         }}
       />
@@ -311,6 +303,7 @@ export function AdminNavigator() {
           ProductListScreen
         }
         options={{
+          headerShown: false,
           title: 'Products',
         }}
       />
@@ -325,6 +318,7 @@ export function AdminNavigator() {
           InvoiceListScreen
         }
         options={{
+          headerShown: false,
           title: 'Invoices',
         }}
       />
@@ -350,6 +344,7 @@ export function AdminNavigator() {
           PaymentListScreen
         }
         options={{
+          headerShown: false,
           title: 'Payments',
         }}
       />
@@ -408,7 +403,7 @@ export function AdminNavigator() {
         component={
           ProfileScreen
         }
-        options={{
+        options={{ headerShown: false,
           title: 'Admin Profile',
         }}
       />
@@ -494,6 +489,7 @@ export function AdminNavigator() {
       <Stack.Screen name="Documents" component={DocumentsScreen} options={{ headerShown: false }} />
       <Stack.Screen name="Quotations" component={QuotationsScreen} options={{ headerShown: false }} />
       <Stack.Screen name="Targets" component={TargetsScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="PlanBilling" component={PlanBillingScreen} options={{ headerShown: false }} />
       <Stack.Screen name="RolesPermissions" component={RolesPermissionsScreen} options={{ headerShown: false }} />
       <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ headerShown: false }} />
       <Stack.Screen

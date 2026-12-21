@@ -1,6 +1,8 @@
 import { Types, type Model } from 'mongoose';
 
 import { Activity, AuditLog, Company, Customer, Invoice, Lead, Opportunity, Payment, Quotation, Team, User } from '@/models';
+import { entitlementsFor } from '@/modules/platform/access';
+import { planState } from '@/modules/platform/billing.service';
 import { ApiError } from '@/utils/apiError';
 import { ROLES, type RoleName } from '@/utils/permissions';
 
@@ -33,12 +35,12 @@ const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'
 const sumIf = (field: string, value: unknown) => ({ $sum: { $cond: [{ $eq: [`$${field}`, value] }, 1, 0] } });
 
 /**
- * Figures per company id.
- * shortcut: counts every record on each call; keep daily totals per
- * company once there are thousands of companies.
+ * Figures per company id: for the given companies, or for all of them.
+ * shortcut: "all" counts every record on each call (overview, sorting by
+ * money or staff); keep daily totals per company once there are thousands.
  */
-async function totalsByCompany(companyId?: Types.ObjectId): Promise<Map<string, Totals>> {
-  const match = { $match: companyId ? { companyId } : {} };
+async function totalsByCompany(ids?: Types.ObjectId[]): Promise<Map<string, Totals>> {
+  const match = { $match: ids ? { companyId: { $in: ids } } : {} };
   const count = (m: Model<any>, extra: Record<string, unknown> = {}) =>
     m.aggregate<{ _id: Types.ObjectId } & Record<string, number>>([match, { $group: { _id: '$companyId', n: { $sum: 1 }, ...extra } }]);
 
@@ -180,13 +182,35 @@ export async function listCompanies(q: CompanyQuery) {
   if (q.state) filter.state = q.state === 'none' ? null : q.state;
   if (q.city) filter.city = { $regex: `^${escapeRegex(q.city)}$`, $options: 'i' };
 
-  const [companies, byCompany, owners] = await Promise.all([
-    Company.find(filter).select('name slug state city currency createdAt').lean(),
-    totalsByCompany(),
-    User.find({ role: 'OWNER' }).select('companyId name email phone').lean(),
+  const fields = 'name slug state city currency status createdAt';
+  const start = (q.page - 1) * q.pageSize;
+  // Newest and name are sorted by the database, so only one page is counted.
+  const byDatabase = q.sort === 'newest' || q.sort === 'name';
+  const [found, total] = await Promise.all([
+    byDatabase
+      ? Company.find(filter)
+          .sort(q.sort === 'name' ? { name: 1, _id: 1 } : { createdAt: -1, _id: 1 })
+          .collation({ locale: 'en', strength: 2 })
+          .skip(start)
+          .limit(q.pageSize)
+          .select(fields)
+          .lean()
+      : Company.find(filter).select(fields).lean(),
+    Company.countDocuments(filter).collation({ locale: 'en', strength: 2 }),
+  ]);
+  const byCompany = await totalsByCompany(byDatabase ? found.map(c => c._id) : undefined);
+  const amount = (c: (typeof found)[number]) => {
+    const t = byCompany.get(c._id.toString());
+    return (q.sort === 'staff' ? t?.staff.total : t?.revenue) ?? 0;
+  };
+  const companies = byDatabase ? found : found.sort((a, b) => amount(b) - amount(a) || a.name.localeCompare(b.name)).slice(start, start + q.pageSize);
+
+  const [owners, plans] = await Promise.all([
+    User.find({ role: 'OWNER', companyId: { $in: companies.map(c => c._id) } }).select('companyId name email phone').lean(),
+    Promise.all(companies.map(c => entitlementsFor(c._id.toString()))),
   ]);
 
-  const rows = companies.map(c => {
+  const items = companies.map((c, i) => {
     const id = c._id.toString();
     const t = byCompany.get(id) ?? emptyTotals();
     const owner = owners.find(o => o.companyId.toString() === id);
@@ -202,19 +226,11 @@ export async function listCompanies(q: CompanyQuery) {
       staff: t.staff,
       revenue: t.revenue,
       invoiced: t.invoiced,
+      subscription: planState(plans[i]),
     };
   });
 
-  const by = {
-    newest: (a: (typeof rows)[number], b: (typeof rows)[number]) => b.createdAt.getTime() - a.createdAt.getTime(),
-    name: (a: (typeof rows)[number], b: (typeof rows)[number]) => a.name.localeCompare(b.name),
-    revenue: (a: (typeof rows)[number], b: (typeof rows)[number]) => b.revenue - a.revenue,
-    staff: (a: (typeof rows)[number], b: (typeof rows)[number]) => b.staff.total - a.staff.total,
-  };
-  rows.sort((a, b) => by[q.sort](a, b) || a.name.localeCompare(b.name));
-
-  const start = (q.page - 1) * q.pageSize;
-  return { items: rows.slice(start, start + q.pageSize), total: rows.length, page: q.page, pageSize: q.pageSize };
+  return { items, total, page: q.page, pageSize: q.pageSize };
 }
 
 async function findCompany(id: string) {
@@ -225,14 +241,17 @@ async function findCompany(id: string) {
 
 export async function getCompany(id: string) {
   const company = await findCompany(id);
-  const [totals, months, leaders, last] = await Promise.all([
-    totalsByCompany(company._id),
+  const [totals, months, leaders, last, plan] = await Promise.all([
+    totalsByCompany([company._id]),
     monthlyRevenue({ companyId: company._id }, company.timezone ?? 'Asia/Kolkata'),
     User.find({ companyId: company._id, role: { $in: ['OWNER', 'ADMIN'] } }).sort({ role: -1, name: 1 }).lean(),
     AuditLog.findOne({ companyId: company._id }).sort({ createdAt: -1 }).select('createdAt').lean(),
+    entitlementsFor(id),
   ]);
   return {
     id,
+    subscription: planState(plan),
+    suspendedReason: plan.suspendedReason,
     name: company.name,
     code: company.slug,
     state: company.state ?? null,

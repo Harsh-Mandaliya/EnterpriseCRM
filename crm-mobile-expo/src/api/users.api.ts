@@ -16,6 +16,12 @@ export async function createUser(input: {
   return data;
 }
 
+/** Role, name, or (de)activating the account. */
+export async function updateUser(id: string, input: { name?: string; role?: Role; isActive?: boolean }): Promise<TeamUser> {
+  const { data } = await apiClient.patch<TeamUser>(`/users/${id}`, input);
+  return data;
+}
+
 export async function deleteUser(id: string): Promise<void> {
   await apiClient.delete(`/users/${id}`);
 }

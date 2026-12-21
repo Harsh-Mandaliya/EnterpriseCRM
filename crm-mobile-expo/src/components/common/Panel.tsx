@@ -77,15 +77,19 @@ export function Kpi({
   const { kpiColumns } = useResponsive();
   return (
     <View style={[styles.kpi, { flexBasis: kpiColumns === 4 ? (sixth ? '30%' : '22%') : '45%' }]} accessible accessibilityLabel={`${label}: ${money ? formatCompactCurrency(value) : value}${suffix ?? ''}`}>
-      <View style={[styles.kpiIcon, { backgroundColor: `${color}1F` }]}>
-        <Ionicons name={icon} size={16} color={color} />
+      <View style={styles.kpiHead}>
+        <Text style={styles.kpiLabel} numberOfLines={2}>
+          {label}
+        </Text>
+        <View style={[styles.kpiIcon, { backgroundColor: `${color}1F` }]}>
+          <Ionicons name={icon} size={16} color={color} />
+        </View>
       </View>
       <AnimatedNumber
         value={value}
         format={v => (money ? formatCompactCurrency(v) : `${Math.round(v)}${suffix ?? ''}`)}
         style={styles.kpiValue}
       />
-      <Text style={styles.kpiLabel}>{label}</Text>
       {hint ? <Text style={[styles.kpiHint, { color }]}>{hint}</Text> : null}
     </View>
   );
@@ -200,15 +204,11 @@ function makeStyles(theme: Theme) {
       padding: 14,
       borderWidth: 1,
       borderColor: theme.colors.border,
-      shadowColor: theme.colors.shadow,
-      shadowOpacity: 0.06,
-      shadowRadius: 10,
-      shadowOffset: { width: 0, height: 4 },
-      elevation: 2,
     },
-    kpiIcon: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
-    kpiValue: { color: theme.colors.text, fontSize: 21, fontWeight: '800' },
-    kpiLabel: { color: theme.colors.textMuted, fontSize: 12, marginTop: 2 },
+    kpiHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginBottom: 6 },
+    kpiIcon: { width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+    kpiValue: { color: theme.colors.text, fontSize: 22, fontWeight: '800' },
+    kpiLabel: { flex: 1, color: theme.colors.textMuted, fontSize: 13, fontWeight: '600', lineHeight: 17 },
     kpiHint: { fontSize: 11, fontWeight: '700', marginTop: 4 },
     infoRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border },
     infoLabel: { color: theme.colors.textMuted, fontSize: 13, width: 92 },

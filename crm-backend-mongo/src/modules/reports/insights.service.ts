@@ -1,6 +1,8 @@
 import { Types } from 'mongoose';
 
 import type { AuthUser } from '@/middlewares/auth.middleware';
+import type { ModuleKey } from '@/models/Subscription.model';
+import { entitlementsFor, modulesForRole } from '@/modules/platform/access';
 import {
   Activity,
   AuditLog,
@@ -361,6 +363,16 @@ export type AttentionItem = {
 const fmtDate = (d: Date) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const pretty = (v: string) => v.charAt(0) + v.slice(1).toLowerCase().replace(/_/g, '-');
 
+const ALERT_MODULE: Partial<Record<AttentionItem['kind'], ModuleKey>> = {
+  INVOICE_OVERDUE: 'invoices',
+  DEAL_OVERDUE: 'deals',
+  LEAD_STALE: 'leads',
+  EVENT_SOON: 'calendar',
+  NOT_CHECKED_IN: 'attendance',
+  TEAM_NOT_IN: 'attendance',
+  LEAVE_PENDING: 'attendance',
+};
+
 export async function attention(user: AuthUser): Promise<{ items: AttentionItem[]; counts: Record<string, number> }> {
   const companyId = oid(user.companyId);
   const now = new Date();
@@ -533,7 +545,10 @@ export async function attention(user: AuthUser): Promise<{ items: AttentionItem[
   }
 
   const order = { high: 0, medium: 1, info: 2 } as const;
-  items.sort((a, b) => order[a.severity] - order[b.severity] || (a.at?.getTime() ?? 0) - (b.at?.getTime() ?? 0));
-  const counts = items.reduce<Record<string, number>>((acc, i) => ({ ...acc, [i.severity]: (acc[i.severity] ?? 0) + 1 }), { high: 0, medium: 0, info: 0 });
-  return { items, counts };
+  // No alert for a feature the company or the role does not have.
+  const allowed = modulesForRole(await entitlementsFor(user.companyId), user.role);
+  const shown = items.filter(i => !ALERT_MODULE[i.kind] || allowed.includes(ALERT_MODULE[i.kind]!));
+  shown.sort((a, b) => order[a.severity] - order[b.severity] || (a.at?.getTime() ?? 0) - (b.at?.getTime() ?? 0));
+  const counts = shown.reduce<Record<string, number>>((acc, i) => ({ ...acc, [i.severity]: (acc[i.severity] ?? 0) + 1 }), { high: 0, medium: 0, info: 0 });
+  return { items: shown, counts };
 }

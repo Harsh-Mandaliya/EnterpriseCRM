@@ -16,7 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Fab } from '@/components/common/Fab';
 import { ScreenState } from '@/components/common/ScreenState';
 import { SegmentedControl } from '@/components/common/SegmentedControl';
-import { HeroHeader } from '@/components/graphics/HeroHeader';
+import { HeaderButton, HeroHeader } from '@/components/graphics/HeroHeader';
 import { AnimatedNumber, formatCompactCurrency } from '@/components/motion/AnimatedNumber';
 import { FadeInView } from '@/components/motion/FadeInView';
 import { PressableScale } from '@/components/motion/PressableScale';
@@ -93,15 +93,7 @@ export function PipelineScreen({ navigation }: Props) {
       icon="git-branch-outline"
       onBack={navigation.canGoBack() ? navigation.goBack : undefined}
       right={
-        <PressableScale
-          onPress={() => navigation.navigate('Analytics')}
-          accessibilityRole="button"
-          accessibilityLabel="Open analytics"
-          style={styles.headerButton}
-        >
-          <Ionicons name="stats-chart" size={16} color={theme.colors.onPrimary} />
-          <Text style={[styles.headerButtonText, { color: theme.colors.onPrimary }]}>Analytics</Text>
-        </PressableScale>
+        <HeaderButton icon="stats-chart" label="Open analytics" text="Analytics" onPress={() => navigation.navigate('Analytics')} />
       }
     />
   );
@@ -474,16 +466,6 @@ function makeStyles(theme: Theme) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: theme.colors.background },
     padded: { paddingHorizontal: 16, width: '100%', maxWidth: 1100, alignSelf: 'center' },
-    headerButton: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-      backgroundColor: 'rgba(255,255,255,0.18)',
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-      borderRadius: 999,
-    },
-    headerButtonText: { fontSize: 12, fontWeight: '800' },
     kpis: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14, marginBottom: 12 },
     kpi: {
       flexGrow: 1,

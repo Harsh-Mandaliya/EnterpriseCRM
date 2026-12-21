@@ -50,4 +50,7 @@ const transform = (_doc: unknown, ret: Record<string, any>) => {
 paymentSchema.set('toJSON', { virtuals: true, versionKey: false, transform });
 paymentSchema.set('toObject', { virtuals: true, versionKey: false, transform });
 
+// Money received per company and month (master admin, reports).
+paymentSchema.index({ companyId: 1, status: 1, paidAt: -1 });
+
 export const Payment = model<PaymentDoc>('Payment', paymentSchema);

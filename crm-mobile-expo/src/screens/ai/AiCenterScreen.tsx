@@ -19,7 +19,7 @@ import { ActionButton, Kpi, KpiRow, MeterRow, Panel } from '@/components/common/
 import { ScreenState } from '@/components/common/ScreenState';
 import { SegmentedControl } from '@/components/common/SegmentedControl';
 import { StatusBadge } from '@/components/common/StatusBadge';
-import { HeroHeader } from '@/components/graphics/HeroHeader';
+import { HeaderButton, HeroHeader } from '@/components/graphics/HeroHeader';
 import { formatCompactCurrency } from '@/components/motion/AnimatedNumber';
 import { FadeInView } from '@/components/motion/FadeInView';
 import { PressableScale } from '@/components/motion/PressableScale';
@@ -150,9 +150,7 @@ export function AiCenterScreen({ navigation }: Props) {
       icon="analytics-outline"
       onBack={navigation.canGoBack() ? navigation.goBack : undefined}
       right={
-        <PressableScale onPress={exportReport} accessibilityRole="button" accessibilityLabel="Download insights PDF" style={styles.headerBtn}>
-          <Ionicons name={exporting ? 'hourglass-outline' : 'download-outline'} size={18} color={theme.colors.onPrimary} />
-        </PressableScale>
+        <HeaderButton icon={exporting ? 'hourglass-outline' : 'download-outline'} label="Download insights PDF" onPress={exportReport} />
       }
     />
   );
@@ -380,7 +378,6 @@ function makeStyles(theme: Theme) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: theme.colors.background },
     content: { padding: 16, paddingBottom: 60, width: '100%', maxWidth: 900, alignSelf: 'center' },
-    headerBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)' },
     briefing: { borderRadius: theme.radius.lg, padding: 16, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
     briefHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     briefLabel: { color: theme.colors.onPrimary, fontSize: 12, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.8, opacity: 0.9 },

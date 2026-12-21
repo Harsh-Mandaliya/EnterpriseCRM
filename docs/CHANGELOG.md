@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.8.0 — 2026-12-22 — Plans, features per company, new layout
+
+### Added — master console
+- Sidebar: Dashboard, Companies, Requests, Features & roles, People, Revenue, Plans, Activity log.
+- **Plans**: price per user a month, user limit, features. Four example plans are created in an empty database (Free, Starter ₹299, Growth ₹599, Enterprise ₹999); change them under Plans.
+- **Features & roles**: per company, each of 14 features follows the plan, is always on, or always off. Per role, a feature can be hidden. Also by feature, for all companies.
+- **Invoices** with GST; marking one as paid starts or renews the plan. No payment gateway: payments are recorded by hand.
+- **Requests** from companies; approving a feature switches it on, approving a plan makes the invoice.
+- **Pause** a company: everyone is signed out, no data is deleted.
+
+### Added — company side
+- **Plan & billing** (Owner, Admin): plan, users, features, invoices, requests.
+- People page can change a role and deactivate or activate someone.
+
+### Changed
+- One layout for every role: sidebar that folds to icons (1024 px and wider), bottom bar and drawer on phones and tablets, one flat header.
+- People, Invoices, Payments, Products and Profile rewritten; about 5,000 lines of old layout removed.
+- Menus, buttons, home panels and alerts of a feature that is off are hidden. The server refuses it too (403).
+- The company list counts figures only for the page shown.
+
+### Upgrade
+- On start, plans are created and **every existing company gets the plan with the most features, without an end date**: nothing stops working. New companies get a 30-day trial of everything, then the Free plan.
+
 ## 1.7.0 — 2026-12-21 — Master admin, unique companies, stricter forms
 
 ### Security

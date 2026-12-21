@@ -1,168 +1,104 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { NativeStackHeaderProps } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
-import { APP_LOGO, APP_LOGO_RATIO } from '@/components/brand/AppSplash';
-import { motion, useReducedMotion } from '@/components/motion/motion';
-import { mix } from '@/theme/colorUtils';
-import { useTheme } from '@/theme/ThemeProvider';
-import { useSvgId } from '@/hooks/useSvgId';
+import { useShell } from '@/components/layout/ShellContext';
+import { PressableScale } from '@/components/motion/PressableScale';
+import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
+import type { Theme } from '@/theme/types';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 /**
- * Brand-coloured gradient header with softly floating decorative
- * circles. Used at the top of forms and analytics screens.
+ * The bar at the top of every screen: back, title, actions.
+ * Flat and calm, so the page itself has the attention.
  */
 export function HeroHeader({
   title,
   subtitle,
-  icon,
   onBack,
   right,
-  compact,
 }: {
   title: string;
   subtitle?: string;
+  /** Kept for the callers; the sidebar already shows the page's icon. */
   icon?: IconName;
   onBack?: () => void;
   right?: React.ReactNode;
   compact?: boolean;
 }) {
   const theme = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
-  const reduced = useReducedMotion();
-  const float = useRef(new Animated.Value(0)).current;
-  const gradientId = useSvgId('hero');
-
-  useEffect(() => {
-    if (reduced) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(float, { toValue: 1, duration: 4200, easing: motion.easing.inOut, useNativeDriver: motion.useNativeDriver }),
-        Animated.timing(float, { toValue: 0, duration: 4200, easing: motion.easing.inOut, useNativeDriver: motion.useNativeDriver }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [float, reduced]);
-
-  const start = theme.colors.primary;
-  const end = mix(theme.colors.primary, theme.colors.accent, 0.55);
-  const onColor = theme.colors.onPrimary;
+  const { menuPage, sidebar } = useShell();
 
   return (
-    <View
-      style={[styles.wrap, { paddingTop: insets.top + 10, paddingBottom: compact ? 18 : 28 }]}
-      accessibilityRole="header"
-    >
-      <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 100 100">
-        <Defs>
-          <LinearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={start} />
-            <Stop offset="1" stopColor={end} />
-          </LinearGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100" height="100" fill={`url(#${gradientId})`} />
-      </Svg>
-
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          StyleSheet.absoluteFill,
-          {
-            transform: [
-              { translateY: float.interpolate({ inputRange: [0, 1], outputRange: [-6, 6] }) },
-              { translateX: float.interpolate({ inputRange: [0, 1], outputRange: [4, -4] }) },
-            ],
-          },
-        ]}
-      >
-        <Svg width="100%" height="100%">
-          <Circle cx="88%" cy="18%" r="70" fill="#FFFFFF" opacity={0.09} />
-          <Circle cx="70%" cy="105%" r="54" fill="#FFFFFF" opacity={0.07} />
-          <Circle cx="6%" cy="10%" r="30" fill="#FFFFFF" opacity={0.06} />
-        </Svg>
-      </Animated.View>
-
-      <View style={styles.row}>
-        {onBack ? (
-          <Pressable
-            onPress={onBack}
-            hitSlop={12}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-            style={[styles.iconButton, { backgroundColor: 'rgba(255,255,255,0.18)' }]}
-          >
-            <Ionicons name="arrow-back" size={20} color={onColor} />
-          </Pressable>
-        ) : (
-          // Top-level screens carry the app logo where the back button would be.
-          <View style={styles.brand} accessibilityLabel="EnterpriseCRM Pro">
-            <Image source={APP_LOGO} style={styles.brandLogo} resizeMode="contain" accessibilityIgnoresInvertColors />
-            <Text style={styles.brandName} numberOfLines={1}>
-              EnterpriseCRM <Text style={styles.brandPro}>Pro</Text>
-            </Text>
-          </View>
-        )}
-        <View style={{ flex: 1 }} />
-        {right}
-      </View>
-
-      <View style={styles.titleRow}>
-        {icon ? (
-          <View style={[styles.badge, { backgroundColor: 'rgba(255,255,255,0.2)' }]}>
-            <Ionicons name={icon} size={22} color={onColor} />
-          </View>
-        ) : null}
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.title, { color: onColor }]} numberOfLines={2}>
-            {title}
+    <View style={[styles.wrap, sidebar && styles.wide, { paddingTop: insets.top + 10 }]} accessibilityRole="header">
+      {onBack && !menuPage ? (
+        <Pressable onPress={onBack} hitSlop={8} accessibilityRole="button" accessibilityLabel="Go back" style={styles.lead}>
+          <Ionicons name="arrow-back" size={20} color={theme.colors.text} />
+        </Pressable>
+      ) : null}
+      <View style={styles.titles}>
+        <Text style={[styles.title, sidebar && { fontSize: 22 }]} numberOfLines={2}>
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text style={styles.subtitle} numberOfLines={2}>
+            {subtitle}
           </Text>
-          {subtitle ? (
-            <Text style={[styles.subtitle, { color: onColor }]} numberOfLines={2}>
-              {subtitle}
-            </Text>
-          ) : null}
-        </View>
+        ) : null}
       </View>
+      {right ? <View style={styles.right}>{right}</View> : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  wrap: {
-    paddingHorizontal: 18,
-    overflow: 'hidden',
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-  },
-  row: { flexDirection: 'row', alignItems: 'center', minHeight: 36 },
-  iconButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  brand: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 4,
-    paddingLeft: 6,
-    paddingRight: 12,
-    borderRadius: 999,
-    backgroundColor: '#FFFFFF',
-    flexShrink: 1,
-  },
-  brandLogo: { width: 26 * APP_LOGO_RATIO, height: 26 },
-  brandName: { color: '#0B1A4A', fontSize: 13, fontWeight: '800' },
-  brandPro: { color: '#1E6BFF' },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 },
-  badge: { width: 46, height: 46, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 24, fontWeight: '800', letterSpacing: -0.3 },
-  subtitle: { fontSize: 14, marginTop: 3, opacity: 0.88, lineHeight: 19 },
-});
+/** Button in the header: an icon, or an icon with a word. */
+export function HeaderButton({ icon, label, text, badge, onPress, disabled }: { icon: IconName; label: string; text?: string; badge?: number; onPress: () => void; disabled?: boolean }) {
+  const theme = useTheme();
+  const styles = useThemedStyles(makeStyles);
+  return (
+    <PressableScale onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} style={[styles.button, text ? styles.buttonWide : null]}>
+      <Ionicons name={icon} size={18} color={theme.colors.primary} />
+      {text ? <Text style={styles.buttonText}>{text}</Text> : null}
+      {badge ? (
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>{badge > 9 ? '9+' : badge}</Text>
+        </View>
+      ) : null}
+    </PressableScale>
+  );
+}
+
+/** The same bar for screens that let the navigator draw their header. */
+export function StackHeader({ options, route, navigation, back }: NativeStackHeaderProps) {
+  return <HeroHeader title={options.title ?? route.name} onBack={back ? navigation.goBack : undefined} />;
+}
+
+const makeStyles = (theme: Theme) =>
+  StyleSheet.create({
+    wrap: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      paddingHorizontal: 14,
+      paddingBottom: 12,
+      backgroundColor: theme.colors.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: theme.colors.border,
+    },
+    wide: { paddingHorizontal: 24, minHeight: 72 },
+    lead: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.surfaceAlt },
+    titles: { flex: 1, minWidth: 0 },
+    title: { color: theme.colors.text, fontSize: 19, fontWeight: '800', letterSpacing: -0.3 },
+    subtitle: { color: theme.colors.textMuted, fontSize: 13, lineHeight: 18, marginTop: 1 },
+    right: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    button: { minWidth: 40, height: 40, borderRadius: 12, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.primaryLight },
+    buttonWide: { paddingHorizontal: 13 },
+    buttonText: { color: theme.colors.primary, fontSize: 13, fontWeight: '700' },
+    badge: { position: 'absolute', top: -5, right: -5, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.danger },
+    badgeText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
+  });

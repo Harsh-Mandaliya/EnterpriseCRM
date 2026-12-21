@@ -14,7 +14,16 @@ import {
   type LinkingOptions,
   type NavigationState,
   type Theme as NavigationTheme,
+  CommonActions,
+  type ParamListBase,
+  createNavigationContainerRef,
 } from '@react-navigation/native';
+
+import { APP_ROLE_LABEL, LockedPage } from '@/components/layout/LockedPage';
+import { AppShell } from '@/components/layout/AppShell';
+import { companyMenu, PLATFORM_MENU, type MenuItem } from '@/components/layout/menu';
+import { canOpen } from '@/utils/modules';
+import { confirmAction } from '@/utils/confirm';
 
 import {
   useAppDispatch,
@@ -58,7 +67,7 @@ import {
 
 import { PlatformNavigator } from '@/navigation/PlatformNavigator';
 import { setOnPlatformExpired } from '@/api/platform.api';
-import { platformExpired, platformHydrate } from '@/redux/slices/platformSlice';
+import { platformExpired, platformHydrate, platformLogout } from '@/redux/slices/platformSlice';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { createThemedStyles } from '@/theme/themeStore';
@@ -105,6 +114,8 @@ const AUTH_LINKING: LinkingOptions<AuthStackParamList> = {
    ROOT NAVIGATOR
 ============================================================ */
 
+const navigationRef = createNavigationContainerRef<ParamListBase>();
+
 export function RootNavigator() {
 
   const dispatch = useAppDispatch();
@@ -149,6 +160,10 @@ export function RootNavigator() {
     lastSessionKey.current = sessionKey;
     navigationState.current = undefined;
   }
+
+  /* The screen on show, for the menu's highlight. */
+  const [route, setRoute] = useState<string | null>(null);
+  const syncRoute = () => setRoute(navigationRef.getCurrentRoute()?.name ?? null);
 
   const navigationTheme = useMemo<NavigationTheme>(() => {
     const base = theme.isDark ? DarkTheme : DefaultTheme;
@@ -229,18 +244,57 @@ export function RootNavigator() {
       ? ROLE_NAVIGATORS[user.role] ?? AuthNavigator
       : AuthNavigator;
 
+  const signedIn = Boolean(platform.admin) || Navigator !== AuthNavigator;
+  const menu = platform.admin ? PLATFORM_MENU : companyMenu(user?.role ?? 'EMPLOYEE', r => canOpen(user, r));
+  const current = route ?? menu.home;
+
+  /** A menu page sits directly on the home page, so "back" always leads home. */
+  const openPage = (item: MenuItem) =>
+    navigationRef.dispatch(
+      CommonActions.reset({
+        index: item.route === menu.home ? 0 : 1,
+        routes: [{ name: menu.home }, ...(item.route === menu.home ? [] : [{ name: item.route, params: item.params }])],
+      }),
+    );
+
+  const signOut = async () => {
+    if (!(await confirmAction('Sign out?', 'You will need your password to sign in again.', 'Sign out'))) return;
+    dispatch(platform.admin ? platformLogout() : logout());
+  };
+
   return (
     <NavigationContainer
+      ref={navigationRef}
+      onReady={syncRoute}
       key={`${theme.key}:${sessionKey}`}
       theme={navigationTheme}
-      linking={Navigator === AuthNavigator ? AUTH_LINKING : undefined}
+      linking={Navigator === AuthNavigator ? (AUTH_LINKING as LinkingOptions<ParamListBase>) : undefined}
       initialState={navigationState.current}
       onStateChange={state => {
         navigationState.current = state;
+        syncRoute();
       }}
     >
 
-      <Navigator />
+      {signedIn ? (
+        <AppShell
+          menu={menu}
+          brand={
+            platform.admin
+              ? { name: 'EnterpriseCRM Pro', caption: 'Master console' }
+              : { name: theme.brand.displayName || user?.company?.name || 'EnterpriseCRM', caption: user?.access?.plan ? `${user.access.plan} plan` : 'Sales · Billing · Teams', logoUrl: theme.brand.logoUrl }
+          }
+          person={platform.admin ? { name: platform.admin.name, role: 'Master admin' } : { name: user?.name ?? '', role: APP_ROLE_LABEL[user?.role ?? 'EMPLOYEE'] }}
+          route={current}
+          onNavigate={openPage}
+          onSignOut={signOut}
+        >
+          <Navigator />
+          {!platform.admin && !canOpen(user, current) ? <LockedPage route={current} onHome={() => openPage({ label: 'Home', icon: 'home-outline', route: menu.home })} onPlans={menu.sections.some(s => s.items.some(i => i.route === 'PlanBilling')) ? () => openPage({ label: 'Plan & billing', icon: 'card-outline', route: 'PlanBilling' }) : undefined} /> : null}
+        </AppShell>
+      ) : (
+        <Navigator />
+      )}
 
     </NavigationContainer>
   );

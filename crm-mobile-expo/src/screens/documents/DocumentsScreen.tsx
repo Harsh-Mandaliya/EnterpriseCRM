@@ -10,7 +10,7 @@ import { listQuotations, type Quotation } from '@/api/work.api';
 import { type IconName } from '@/components/common/Panel';
 import { ScreenState } from '@/components/common/ScreenState';
 import { SegmentedControl } from '@/components/common/SegmentedControl';
-import { HeroHeader } from '@/components/graphics/HeroHeader';
+import { HeaderButton, HeroHeader } from '@/components/graphics/HeroHeader';
 import { formatCompactCurrency } from '@/components/motion/AnimatedNumber';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { SkeletonCard } from '@/components/motion/Skeleton';
@@ -121,10 +121,7 @@ export function DocumentsScreen({ navigation }: Props) {
       icon="folder-open-outline"
       onBack={navigation.canGoBack() ? navigation.goBack : undefined}
       right={
-        <PressableScale onPress={() => navigation.navigate('Reports')} accessibilityRole="button" accessibilityLabel="Open reports" style={styles.headerBtn}>
-          <Ionicons name="bar-chart-outline" size={16} color={theme.colors.onPrimary} />
-          <Text style={[styles.headerBtnText, { color: theme.colors.onPrimary }]}>Reports</Text>
-        </PressableScale>
+        <HeaderButton icon="bar-chart-outline" label="Open reports" text="Reports" onPress={() => navigation.navigate('Reports')} />
       }
     />
   );
@@ -215,8 +212,6 @@ function makeStyles(theme: Theme) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: theme.colors.background },
     content: { padding: 16, paddingBottom: 60, width: '100%', maxWidth: 820, alignSelf: 'center' },
-    headerBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.18)' },
-    headerBtnText: { fontSize: 12, fontWeight: '800' },
     search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.lg, backgroundColor: theme.colors.surface, paddingHorizontal: 12, marginBottom: 12 },
     searchInput: { flex: 1, paddingVertical: 10, color: theme.colors.text, fontSize: 14 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: theme.colors.surface, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, padding: 12, marginBottom: 8 },

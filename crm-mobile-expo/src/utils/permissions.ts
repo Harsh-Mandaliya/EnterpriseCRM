@@ -1,5 +1,6 @@
 import { useAppSelector } from '@/hooks/useRedux';
 import type { Role } from '@/types';
+import { hasModule, type ModuleKey } from '@/utils/modules';
 
 /* ============================================================
    CLIENT-SIDE PERMISSIONS (UX only)
@@ -53,12 +54,24 @@ const RULES: Record<Action, Role[]> = {
   'team.manage': ADMINS,
 };
 
+const ACTION_MODULE: Partial<Record<Action, ModuleKey>> = {
+  'deal.create': 'deals',
+  'deal.assign': 'deals',
+  'product.manage': 'products',
+  'invoice.create': 'invoices',
+  'payment.record': 'invoices',
+  'event.create': 'calendar',
+  'reports.view': 'reports',
+  'data.export': 'importexport',
+};
+
 export function can(role: Role | null | undefined, action: Action): boolean {
   return Boolean(role && RULES[action].includes(role));
 }
 
 /** `const allowed = useCan('lead.create');` */
 export function useCan(action: Action): boolean {
-  const role = useAppSelector(state => state.auth.user?.role);
-  return can(role, action);
+  const user = useAppSelector(state => state.auth.user);
+  // The role may do it, and the company has the feature.
+  return can(user?.role, action) && hasModule(user, ACTION_MODULE[action]);
 }

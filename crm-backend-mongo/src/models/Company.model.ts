@@ -71,6 +71,9 @@ export interface CompanyDoc {
   city: string | null;
   /** Unique, URL-safe company code used before login. */
   slug: string;
+  /** Paused by the master admin: nobody of the company can sign in. */
+  status: 'ACTIVE' | 'SUSPENDED';
+  suspendedReason: string | null;
   branding: CompanyBranding;
   timezone: string;
   locale: string;
@@ -122,6 +125,8 @@ const companySchema = new Schema<CompanyDoc>(
       trim: true,
       match: /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/,
     },
+    status: { type: String, enum: ['ACTIVE', 'SUSPENDED'], default: 'ACTIVE' },
+    suspendedReason: { type: String, trim: true, maxlength: 200, default: null },
     branding: { type: brandingSchema, default: () => ({}) },
     timezone: { type: String, default: 'Asia/Kolkata', maxlength: 64 },
     locale: { type: String, default: 'en-IN', maxlength: 16 },

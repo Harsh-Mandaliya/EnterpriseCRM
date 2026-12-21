@@ -11,7 +11,7 @@ import { ActionButton, InfoRow, Panel } from '@/components/common/Panel';
 import { ResponsiveGrid } from '@/components/common/ResponsiveGrid';
 import { ScreenState } from '@/components/common/ScreenState';
 import { StatusBadge } from '@/components/common/StatusBadge';
-import { HeroHeader } from '@/components/graphics/HeroHeader';
+import { HeaderButton, HeroHeader } from '@/components/graphics/HeroHeader';
 import { FadeInView } from '@/components/motion/FadeInView';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { SkeletonCard } from '@/components/motion/Skeleton';
@@ -132,9 +132,7 @@ export function LeadDetailScreen({ navigation, route }: Props) {
       onBack={navigation.canGoBack() ? navigation.goBack : undefined}
       right={
         canEdit && lead ? (
-          <PressableScale onPress={() => navigation.navigate('LeadForm', { lead })} accessibilityRole="button" accessibilityLabel="Edit lead" style={styles.headerBtn}>
-            <Ionicons name="create-outline" size={18} color={theme.colors.onPrimary} />
-          </PressableScale>
+          <HeaderButton icon="create-outline" label="Edit lead" onPress={() => navigation.navigate('LeadForm', { lead })} />
         ) : undefined
       }
     />
@@ -334,7 +332,6 @@ function makeStyles(theme: Theme) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: theme.colors.background },
     content: { paddingTop: 16, paddingBottom: 60, width: '100%', alignSelf: 'center' },
-    headerBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)' },
     identity: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: theme.colors.surface, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, borderLeftWidth: 4, padding: 16 },
     avatar: { width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
     avatarText: { fontSize: 20, fontWeight: '800' },

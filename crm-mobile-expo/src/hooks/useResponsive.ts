@@ -1,5 +1,7 @@
 import { useWindowDimensions } from 'react-native';
 
+import { useShell } from '@/components/layout/ShellContext';
+
 /**
  * Breakpoints shared by the screens (v1.4.1).
  *   phone   < 600   one column, compact paddings
@@ -28,5 +30,6 @@ export function breakpointsFor(width: number) {
 
 export function useResponsive() {
   const { width } = useWindowDimensions();
-  return breakpointsFor(width);
+  // Beside the sidebar a page is narrower than the window.
+  return breakpointsFor(useShell().width ?? width);
 }

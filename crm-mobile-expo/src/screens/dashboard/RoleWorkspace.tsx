@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { type IconName } from '@/components/common/Panel';
+import { useShell } from '@/components/layout/ShellContext';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { useAppSelector } from '@/hooks/useRedux';
 import { useResponsive } from '@/hooks/useResponsive';
@@ -9,6 +10,7 @@ import type { AppStackParamList } from '@/navigation/types';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { Theme } from '@/theme/types';
 import type { Role } from '@/types';
+import { canOpen } from '@/utils/modules';
 
 type Route = keyof AppStackParamList;
 export interface WorkspaceItem {
@@ -114,8 +116,11 @@ export function RoleWorkspace({ navigation }: { navigation: { navigate: (route: 
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
   const { width } = useResponsive();
-  const role = useAppSelector(state => state.auth.user?.role);
-  if (!role) return null;
+  const user = useAppSelector(state => state.auth.user);
+  const role = user?.role;
+  // The sidebar already lists everything.
+  const { sidebar } = useShell();
+  if (!role || sidebar) return null;
 
   const tones = [theme.colors.primary, theme.colors.success, theme.colors.info, theme.colors.accent, theme.colors.warning, theme.colors.danger];
   const basis = width >= 1100 ? '23.5%' : width >= 700 ? '31.5%' : '47%';
@@ -148,8 +153,8 @@ export function RoleWorkspace({ navigation }: { navigation: { navigate: (route: 
   );
 
   // A shared tool already listed among the role's own components is not repeated.
-  const own = ROLE_COMPONENTS[role].items;
-  const shared = SHARED_COMPONENTS.filter(s => !own.some(o => o.route === s.route && JSON.stringify(o.params ?? null) === JSON.stringify(s.params ?? null)));
+  const own = ROLE_COMPONENTS[role].items.filter(i => canOpen(user, i.route));
+  const shared = SHARED_COMPONENTS.filter(s => canOpen(user, s.route) && !own.some(o => o.route === s.route && JSON.stringify(o.params ?? null) === JSON.stringify(s.params ?? null)));
 
   return (
     <View style={styles.wrap}>

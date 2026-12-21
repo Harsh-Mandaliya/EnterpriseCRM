@@ -5,6 +5,7 @@ import {
   User,
   RefreshToken,
   PasswordResetToken,
+  Subscription,
 } from '@/models';
 
 import { companyNameTaken, uniqueCompanySlug } from '@/models/Company.model';
@@ -23,6 +24,7 @@ import {
 
 import { assertPasswordPolicy, hasEdgeSpaces } from '@/utils/password';
 import { verifyGoogleToken } from '@/utils/google';
+import { assertNotSuspended, entitlementsFor, modulesForRole, startTrial } from '@/modules/platform/access';
 import { ApiError } from '@/utils/apiError';
 import { audit } from '@/utils/audit';
 import { logger } from '@/utils/logger';
@@ -179,6 +181,7 @@ export async function registerCompany(
         lastLoginAt: new Date(),
       });
     userId = user._id;
+    await startTrial(company._id);
 
     // `await` matters: a failure while issuing tokens must reach
     // the rollback below.
@@ -194,6 +197,7 @@ export async function registerCompany(
 async function rollbackSignup(companyId: unknown, userId: unknown) {
   await Promise.all([
     userId ? User.deleteOne({ _id: userId }) : Promise.resolve(),
+    Subscription.deleteOne({ companyId }),
     Company.deleteOne({ _id: companyId }),
   ]);
 }
@@ -298,6 +302,8 @@ export async function login(
     );
   }
 
+  assertNotSuspended(await entitlementsFor(user.companyId.toString()));
+
   user.lastLoginAt = new Date();
   await user.save();
 
@@ -359,6 +365,8 @@ export async function googleAuth(
       user.avatar = google.picture;
     }
 
+    assertNotSuspended(await entitlementsFor(user.companyId.toString()));
+
     user.lastLoginAt = new Date();
     await user.save();
 
@@ -402,6 +410,7 @@ export async function googleAuth(
         lastLoginAt: new Date(),
       });
     newUserId = created._id;
+    await startTrial(company._id);
 
     return await issueTokenPair(tokenSubject(created));
   } catch (err) {
@@ -650,11 +659,21 @@ export async function getMe(
       role: user.role,
     });
 
+  const access = await entitlementsFor(user.companyId.toString());
+
   return {
     id: user._id.toString(),
     name: user.name,
     email: user.email,
     role: user.role,
+    /** What this person may use: plan, switches and role together (v1.8). */
+    access: {
+      modules: modulesForRole(access, user.role),
+      plan: access.planName,
+      status: access.status,
+      endsAt: access.endsAt,
+      lapsed: access.lapsed,
+    },
     avatar: user.avatar ?? null,
     phone: user.phone ?? '',
     jobTitle: user.jobTitle ?? '',

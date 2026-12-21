@@ -18,6 +18,8 @@ import { ChangePasswordScreen } from '@/screens/settings/ChangePasswordScreen';
 import { InvoiceDetailScreen } from '@/screens/invoices/InvoiceDetailScreen';
 
 import type { AppStackParamList } from '@/navigation/types';
+import { PlanBillingScreen } from '@/screens/settings/PlanBillingScreen';
+import { StackHeader } from '@/components/graphics/HeroHeader';
 
 import {
   createNativeStackNavigator,
@@ -144,28 +146,7 @@ export function OwnerNavigator() {
       initialRouteName="Dashboard"
 
       screenOptions={{
-
-        /* ----------------------------------------------------
-           DEFAULT NATIVE HEADER
-        ---------------------------------------------------- */
-
-        headerStyle: {
-          backgroundColor:
-            colors.surface,
-        },
-
-        headerTintColor:
-          colors.text,
-
-        headerTitleStyle: {
-          fontSize: 18,
-          fontWeight: '700',
-          color: colors.text,
-        },
-
-        headerShadowVisible: false,
-
-        headerBackTitle: '',
+        header: props => <StackHeader {...props} />,
 
         animation:
           'slide_from_right',
@@ -310,7 +291,7 @@ export function OwnerNavigator() {
         component={ProfileScreen}
         options={{
           title: 'Profile',
-          headerShown: true,
+          headerShown: false,
         }}
       />
 
@@ -394,7 +375,7 @@ export function OwnerNavigator() {
         component={UserManagementScreen}
         options={{
           title: 'Team',
-          headerShown: true,
+          headerShown: false,
         }}
       />
 
@@ -408,7 +389,7 @@ export function OwnerNavigator() {
         component={ProductListScreen}
         options={{
           title: 'Products',
-          headerShown: true,
+          headerShown: false,
         }}
       />
 
@@ -422,7 +403,7 @@ export function OwnerNavigator() {
         component={InvoiceListScreen}
         options={{
           title: 'Invoices',
-          headerShown: true,
+          headerShown: false,
         }}
       />
 
@@ -451,7 +432,7 @@ export function OwnerNavigator() {
         component={PaymentListScreen}
         options={{
           title: 'Payments',
-          headerShown: true,
+          headerShown: false,
         }}
       />
 
@@ -515,6 +496,7 @@ export function OwnerNavigator() {
       <Stack.Screen name="Documents" component={DocumentsScreen} options={{ headerShown: false }} />
       <Stack.Screen name="Quotations" component={QuotationsScreen} options={{ headerShown: false }} />
       <Stack.Screen name="Targets" component={TargetsScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="PlanBilling" component={PlanBillingScreen} options={{ headerShown: false }} />
       <Stack.Screen name="RolesPermissions" component={RolesPermissionsScreen} options={{ headerShown: false }} />
       <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ headerShown: false }} />
       <Stack.Screen

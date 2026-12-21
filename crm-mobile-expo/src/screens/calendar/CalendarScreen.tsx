@@ -10,7 +10,7 @@ import { ActionButton, InfoRow, Kpi, KpiRow } from '@/components/common/Panel';
 import { ScreenState } from '@/components/common/ScreenState';
 import { SegmentedControl } from '@/components/common/SegmentedControl';
 import { Fab } from '@/components/common/Fab';
-import { HeroHeader } from '@/components/graphics/HeroHeader';
+import { HeaderButton, HeroHeader } from '@/components/graphics/HeroHeader';
 import { FadeInView } from '@/components/motion/FadeInView';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { SkeletonCard } from '@/components/motion/Skeleton';
@@ -213,9 +213,7 @@ export function CalendarScreen({ navigation }: Props) {
       icon="calendar-outline"
       onBack={navigation.canGoBack() ? navigation.goBack : undefined}
       right={
-        <PressableScale onPress={exportAgenda} accessibilityRole="button" accessibilityLabel="Download agenda PDF" style={styles.headerBtn}>
-          <Ionicons name={exporting ? 'hourglass-outline' : 'download-outline'} size={18} color={theme.colors.onPrimary} />
-        </PressableScale>
+        <HeaderButton icon={exporting ? 'hourglass-outline' : 'download-outline'} label="Download agenda PDF" onPress={exportAgenda} />
       }
     />
   );
@@ -486,7 +484,6 @@ function makeStyles(theme: Theme) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: theme.colors.background },
     content: { padding: 16, paddingBottom: 110, width: '100%', maxWidth: 760, alignSelf: 'center' },
-    headerBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)' },
     chips: { gap: 8, paddingVertical: 12 },
     chip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 7 },
     chipDot: { width: 8, height: 8, borderRadius: 4 },

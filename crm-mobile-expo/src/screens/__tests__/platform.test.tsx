@@ -64,7 +64,7 @@ const show = (store: Store, ui: ReactElement) =>
   );
 
 const staff = { OWNER: 1, ADMIN: 2, MANAGER: 3, SALES: 4, EMPLOYEE: 5, total: 15, active: 14 };
-const company = { id: 'c1', name: 'Alpha Mills', code: 'alpha-mills', state: 'Gujarat', city: 'Surat', currency: 'INR', createdAt: '2026-01-05T00:00:00Z', owner: { name: 'Olivia', email: 'o@x.test', phone: null }, staff, revenue: 150000, invoiced: 200000 };
+const company = { id: 'c1', name: 'Alpha Mills', code: 'alpha-mills', state: 'Gujarat', city: 'Surat', currency: 'INR', createdAt: '2026-01-05T00:00:00Z', owner: { name: 'Olivia', email: 'o@x.test', phone: null }, staff, revenue: 150000, invoiced: 200000, subscription: { planId: 'p1', plan: 'Growth', status: 'TRIAL', endsAt: '2027-01-21T00:00:00Z', seats: 0, lapsed: false, userLimit: 50, suspended: false } };
 
 beforeEach(() => {
   mockTokens.clear();

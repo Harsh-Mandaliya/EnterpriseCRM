@@ -14,6 +14,7 @@ import { ActivityPanel, AttentionPanel, DashboardPage, MoneyOwedPanel, PipelineP
 import { RoleWorkspace } from '@/screens/dashboard/RoleWorkspace';
 import { pipelineKpis, summarizeStages } from '@/screens/pipeline/pipelineMath';
 import { useTheme } from '@/theme/ThemeProvider';
+import { useModules } from '@/utils/modules';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'SalesDashboard'>;
 
@@ -54,6 +55,7 @@ export function wonByCustomer(deals: { stage: string; amount: number; customer?:
 
 /** Sales home: my target, my pipeline, what to chase, my customers — all scoped to me by the server. */
 export function SalesDashboardScreen({ navigation }: Props) {
+  const has = useModules();
   const theme = useTheme();
   const meId = useAppSelector(state => state.auth.user?.id);
 
@@ -63,37 +65,51 @@ export function SalesDashboardScreen({ navigation }: Props) {
         const mine = targets?.rows.find(r => r.userId === meId) ?? null;
         return (
           <>
-            <TodayCard
-              icon="flag-outline"
-              label="My target this month"
-              value={`${formatCompactCurrency(mine?.achieved ?? 0)} won`}
-              meta={
-                mine?.target
-                  ? `${mine.percent}% of ${formatCompactCurrency(mine.target)} · ${mine.target > mine.achieved ? `${formatCompactCurrency(mine.target - mine.achieved)} to go` : 'target met!'}`
-                  : 'No target set yet — ask your manager'
-              }
-              progress={mine?.target ? mine.percent : null}
-              onPress={() => navigation.navigate('Targets')}
-            />
+            {has('targets') ? (
+              <TodayCard
+                icon="flag-outline"
+                label="My target this month"
+                value={`${formatCompactCurrency(mine?.achieved ?? 0)} won`}
+                meta={
+                  mine?.target
+                    ? `${mine.percent}% of ${formatCompactCurrency(mine.target)} · ${mine.target > mine.achieved ? `${formatCompactCurrency(mine.target - mine.achieved)} to go` : 'target met!'}`
+                    : 'No target set yet — ask your manager'
+                }
+                progress={mine?.target ? mine.percent : null}
+                onPress={() => navigation.navigate('Targets')}
+              />
+            ) : null}
 
             <SectionTitle>My overview</SectionTitle>
             <KpiRow>
-              <Kpi label="My leads" value={summary.myLeads} icon="person-add-outline" color={theme.colors.info} />
-              <Kpi label="Open pipeline" value={summary.pipelineRevenue} money icon="git-branch-outline" color={theme.colors.primary} hint={`${summary.openDeals} open deal(s)`} />
-              <Kpi label="Weighted forecast" value={kpis.weightedForecast} money icon="trending-up-outline" color={theme.colors.accent} hint={kpis.winRate === null ? undefined : `win rate ${Math.round(kpis.winRate * 100)}%`} />
+              {has('leads') ? (
+                <Kpi label="My leads" value={summary.myLeads} icon="person-add-outline" color={theme.colors.info} />
+              ) : null}
+              {has('deals') ? (
+                <Kpi label="Open pipeline" value={summary.pipelineRevenue} money icon="git-branch-outline" color={theme.colors.primary} hint={`${summary.openDeals} open deal(s)`} />
+              ) : null}
+              {has('deals') ? (
+                <Kpi label="Weighted forecast" value={kpis.weightedForecast} money icon="trending-up-outline" color={theme.colors.accent} hint={kpis.winRate === null ? undefined : `win rate ${Math.round(kpis.winRate * 100)}%`} />
+              ) : null}
               <Kpi label="Follow-ups due" value={summary.pendingTasks} icon="call-outline" color={summary.pendingTasks ? theme.colors.warning : theme.colors.textMuted} hint={`${summary.todaysActivities} logged today`} />
             </KpiRow>
 
             <SectionTitle>My sales</SectionTitle>
             <ResponsiveGrid>
-              <PipelinePanel stages={stages} title="My pipeline by stage" onMore={() => navigation.navigate('Pipeline')} />
+              {has('deals') ? (
+                <PipelinePanel stages={stages} title="My pipeline by stage" onMore={() => navigation.navigate('Pipeline')} />
+              ) : null}
               <AttentionPanel items={attention} onMore={() => navigation.navigate('NotificationList')} />
-              <TopCustomersPanel
-                customers={wonByCustomer(deals)}
-                onOpen={(customerId, customerName) => navigation.navigate('CustomerDetail', { customerId, customerName })}
-                onMore={() => navigation.navigate('CustomerList')}
-              />
-              <MoneyOwedPanel money={money} title="Money my customers owe" onMore={() => navigation.navigate('InvoiceList')} />
+              {has('deals') ? (
+                <TopCustomersPanel
+                  customers={wonByCustomer(deals)}
+                  onOpen={(customerId, customerName) => navigation.navigate('CustomerDetail', { customerId, customerName })}
+                  onMore={() => navigation.navigate('CustomerList')}
+                />
+              ) : null}
+              {has('invoices') ? (
+                <MoneyOwedPanel money={money} title="Money my customers owe" onMore={() => navigation.navigate('InvoiceList')} />
+              ) : null}
             </ResponsiveGrid>
 
             <ResponsiveGrid>

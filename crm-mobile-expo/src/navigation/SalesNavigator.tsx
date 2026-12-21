@@ -17,6 +17,7 @@ import { ChangePasswordScreen } from '@/screens/settings/ChangePasswordScreen';
 import { InvoiceDetailScreen } from '@/screens/invoices/InvoiceDetailScreen';
 
 import type { AppStackParamList } from '@/navigation/types';
+import { StackHeader } from '@/components/graphics/HeroHeader';
 import {
   createNativeStackNavigator,
 } from '@react-navigation/native-stack';
@@ -83,18 +84,7 @@ export function SalesNavigator() {
     <Stack.Navigator
       initialRouteName="SalesDashboard"
       screenOptions={{
-        headerStyle: {
-          backgroundColor: colors.surface,
-        },
-
-        headerTintColor: colors.text,
-
-        headerTitleStyle: {
-          fontSize: 17,
-          fontWeight: '700',
-        },
-
-        headerShadowVisible: false,
+        header: props => <StackHeader {...props} />,
 
         animation: 'slide_from_right',
       }}
@@ -190,6 +180,7 @@ export function SalesNavigator() {
         name="ProductList"
         component={ProductListScreen}
         options={{
+          headerShown: false,
           title: 'Products',
         }}
       />
@@ -202,6 +193,7 @@ export function SalesNavigator() {
         name="InvoiceList"
         component={InvoiceListScreen}
         options={{
+          headerShown: false,
           title: 'My Invoices',
         }}
       />
@@ -223,6 +215,7 @@ export function SalesNavigator() {
         name="PaymentList"
         component={PaymentListScreen}
         options={{
+          headerShown: false,
           title: 'Payments',
         }}
       />
@@ -269,7 +262,7 @@ export function SalesNavigator() {
       <Stack.Screen
         name="Profile"
         component={ProfileScreen}
-        options={{
+        options={{ headerShown: false,
           title: 'My Profile',
         }}
       />

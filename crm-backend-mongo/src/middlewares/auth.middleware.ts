@@ -6,6 +6,7 @@ import {
 
 import { verifyAccessToken } from '@/utils/jwt';
 import { ApiError } from '@/utils/apiError';
+import { assertAccess } from '@/modules/platform/access';
 import { User } from '@/models';
 
 import {
@@ -159,6 +160,9 @@ export async function requireAuth(
       companyId: user.companyId.toString(),
       role: user.role,
     };
+
+    // Plan, switches and role: see modules/platform/access.ts
+    await assertAccess(req.user, req.method, req.originalUrl);
 
     return next();
   } catch (err) {

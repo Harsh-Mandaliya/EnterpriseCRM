@@ -49,6 +49,14 @@ export interface Me {
   branding?: BrandingResponse;
   preferences?: UserThemePreferences;
   authProvider?: 'LOCAL' | 'GOOGLE';
+  /** What this person may use: plan, switches and role together (v1.8 servers). */
+  access?: {
+    modules: string[];
+    plan: string;
+    status: 'TRIAL' | 'ACTIVE' | 'CANCELLED' | 'NONE';
+    endsAt: string | null;
+    lapsed: boolean;
+  };
 }
 
 /* ============================================================
@@ -160,6 +168,7 @@ export interface TeamUser {
   name: string;
   email: string;
   role: Role;
+  isActive: boolean;
   createdAt: string;
   updatedAt: string;
 }

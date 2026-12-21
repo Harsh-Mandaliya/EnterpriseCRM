@@ -2,23 +2,21 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 
-import { getOverview } from '@/api/platform.api';
+import { getOverview, getRevenue } from '@/api/platform.api';
 import { BarChart } from '@/components/charts/BarChart';
-import { ActionButton, Kpi, KpiRow, MeterRow, Panel } from '@/components/common/Panel';
+import { Kpi, KpiRow, MeterRow, Panel } from '@/components/common/Panel';
 import { ResponsiveGrid } from '@/components/common/ResponsiveGrid';
 import { ScreenState } from '@/components/common/ScreenState';
 import { formatCompactCurrency } from '@/components/motion/AnimatedNumber';
 import { PressableScale } from '@/components/motion/PressableScale';
-import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
+import { useAppSelector } from '@/hooks/useRedux';
 import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
 import { useResponsive } from '@/hooks/useResponsive';
 import type { PlatformStackParamList } from '@/navigation/PlatformNavigator';
-import { platformLogout } from '@/redux/slices/platformSlice';
 import { SectionTitle } from '@/screens/dashboard/DashboardKit';
-import { dateOf, HeaderButton, monthBars, PlatformPage, StaffTiles, useLoad } from '@/screens/platform/PlatformKit';
+import { dateOf, monthBars, PlatformPage, StaffTiles, useLoad } from '@/screens/platform/PlatformKit';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { Theme } from '@/theme/types';
-import { confirmAction } from '@/utils/confirm';
 import { placeOf } from '@/utils/india';
 
 type Props = NativeStackScreenProps<PlatformStackParamList, 'PlatformHome'>;
@@ -27,11 +25,15 @@ type Props = NativeStackScreenProps<PlatformStackParamList, 'PlatformHome'>;
 export function PlatformHomeScreen({ navigation }: Props) {
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const dispatch = useAppDispatch();
   const { isDesktop } = useResponsive();
   const admin = useAppSelector(state => state.platform.admin);
   const { data, error, busy, reload } = useLoad(getOverview, []);
-  useRefreshOnFocus(reload);
+  const { data: b, reload: reloadBusiness } = useLoad(getRevenue, []);
+  const refresh = () => {
+    reload();
+    reloadBusiness();
+  };
+  useRefreshOnFocus(refresh);
 
   const rupees = data?.revenue.find(r => r.currency === 'INR');
   const otherMoney = data?.revenue.filter(r => r.currency !== 'INR' && (r.revenue || r.invoiced)) ?? [];
@@ -39,39 +41,39 @@ export function PlatformHomeScreen({ navigation }: Props) {
 
   return (
     <PlatformPage
-      title="Master admin"
-      subtitle={`${admin?.name ?? ''} · all companies on EnterpriseCRM Pro`}
+      title="Dashboard"
+      subtitle={`${admin?.name ?? 'Master admin'} · all companies on EnterpriseCRM Pro`}
       icon="planet-outline"
-      right={
-        <>
-          <HeaderButton icon="key-outline" label="Change password" onPress={() => navigation.navigate('PlatformPassword')} />
-          <HeaderButton
-            icon="log-out-outline"
-            label="Sign out"
-            onPress={async () => {
-              if (await confirmAction('Sign out?', 'You will need your password to sign in again.', 'Sign out')) dispatch(platformLogout());
-            }}
-          />
-        </>
-      }
       loaded={Boolean(data)}
       error={error}
       busy={busy}
-      onReload={reload}
+      onReload={refresh}
     >
       {data ? (
         <>
+          {b?.openRequests ? (
+            <PressableScale onPress={() => navigation.navigate('PlatformRequests')} accessibilityRole="button" accessibilityLabel={`${b.openRequests} requests waiting`} style={styles.notice}>
+              <Ionicons name="mail-unread-outline" size={20} color={theme.colors.primary} />
+              <Text style={styles.noticeText}>{`${b.openRequests} ${b.openRequests === 1 ? 'request is' : 'requests are'} waiting for your answer`}</Text>
+              <Ionicons name="chevron-forward" size={18} color={theme.colors.primary} />
+            </PressableScale>
+          ) : null}
+
+          <SectionTitle>Your business</SectionTitle>
           <KpiRow>
             <Kpi label="Companies" value={data.companies.total} icon="business-outline" color={theme.colors.primary} hint={`${data.companies.newLast30Days} new in 30 days`} />
-            <Kpi label="Money received" value={rupees?.revenue ?? 0} money icon="cash-outline" color={theme.colors.success} hint={otherMoney.length ? `+ ${otherMoney.map(m => formatCompactCurrency(m.revenue, m.currency)).join(', ')}` : undefined} />
-            <Kpi label="Billed" value={rupees?.invoiced ?? 0} money icon="receipt-outline" color={theme.colors.info} />
-            <Kpi label="States" value={data.states.filter(s => s.state).length} icon="map-outline" color={theme.colors.accent} hint={data.companies.withoutLocation ? `${data.companies.withoutLocation} without a place` : undefined} />
+            <Kpi label="Plan income received" value={b?.received ?? 0} money icon="cash-outline" color={theme.colors.success} hint={b ? `${formatCompactCurrency(b.monthlyRecurring)} every month` : undefined} />
+            <Kpi label="Not paid yet" value={b?.open.total ?? 0} money icon="hourglass-outline" color={theme.colors.warning} hint={b ? `${b.open.count} invoice${b.open.count === 1 ? '' : 's'}` : undefined} />
+            <Kpi label="On trial" value={b?.companies.trial ?? 0} icon="timer-outline" color={theme.colors.accent} hint={b?.companies.ended ? `${b.companies.ended} ended` : undefined} />
           </KpiRow>
 
-          <View style={styles.actions}>
-            <ActionButton label="All companies" icon="business-outline" onPress={() => navigation.navigate('PlatformCompanies')} />
-            <ActionButton label="All people" icon="people-outline" variant="outline" onPress={() => navigation.navigate('PlatformPeople')} />
-          </View>
+          <SectionTitle>What the companies do with it</SectionTitle>
+          <KpiRow>
+            <Kpi label="Money received" value={rupees?.revenue ?? 0} money icon="wallet-outline" color={theme.colors.success} hint={otherMoney.length ? `+ ${otherMoney.map(m => formatCompactCurrency(m.revenue, m.currency)).join(', ')}` : undefined} />
+            <Kpi label="Billed" value={rupees?.invoiced ?? 0} money icon="receipt-outline" color={theme.colors.info} />
+            <Kpi label="Customers" value={data.records.customers} icon="briefcase-outline" color={theme.colors.primary} />
+            <Kpi label="States" value={data.states.filter(st => st.state).length} icon="map-outline" color={theme.colors.accent} hint={data.companies.withoutLocation ? `${data.companies.withoutLocation} without a place` : undefined} />
+          </KpiRow>
 
           <SectionTitle>Staff in all companies</SectionTitle>
           <StaffTiles staff={data.staff} />
@@ -145,7 +147,8 @@ export function PlatformHomeScreen({ navigation }: Props) {
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
-    actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 14 },
+    notice: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 16, borderRadius: theme.radius.md, backgroundColor: theme.colors.primaryLight, marginBottom: 4 },
+    noticeText: { flex: 1, color: theme.colors.text, fontSize: 14.5, fontWeight: '700' },
     cities: { color: theme.colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: -6, marginBottom: 12 },
     counts: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 },
     count: { width: '25%', minWidth: 74 },

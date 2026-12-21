@@ -80,4 +80,15 @@ Legend: ✅ allowed · 🔍 within scope (above) · ❌ denied (403, or 404 for 
 
 ## v1.7 — master admin
 
-Not a company role. A master admin runs the CRM itself, sees every company read-only through `/platform`, and cannot sign in to a company. No company role, including OWNER, can reach `/platform`.
+Not a company role. A master admin runs the CRM itself, sees every company and decides its plan and features through `/platform` (v1.8), never changes its records, and cannot sign in to a company. No company role, including OWNER, can reach `/platform`.
+
+## v1.8 — what a company may use
+
+```
+allowed = (the plan has the feature OR it was given as an extra)
+          AND it is not switched off for the company
+          AND it is not hidden from the role
+          AND the role may do it (the matrix above)
+```
+
+Customers, leads, tasks, people, alerts and account pages are in every plan. The OWNER always sees everything the company has. Rules live in `src/modules/platform/access.ts`; features are listed in `src/models/Subscription.model.ts` and `crm-mobile-expo/src/utils/modules.ts` (a test keeps them equal).

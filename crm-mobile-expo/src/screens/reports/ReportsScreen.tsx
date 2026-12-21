@@ -15,7 +15,7 @@ import { FunnelChart } from '@/components/charts/FunnelChart';
 import { ActionButton, Kpi, KpiRow, MeterRow, Panel } from '@/components/common/Panel';
 import { ScreenState } from '@/components/common/ScreenState';
 import { SegmentedControl } from '@/components/common/SegmentedControl';
-import { HeroHeader } from '@/components/graphics/HeroHeader';
+import { HeaderButton, HeroHeader } from '@/components/graphics/HeroHeader';
 import { formatCompactCurrency } from '@/components/motion/AnimatedNumber';
 import { FadeInView } from '@/components/motion/FadeInView';
 import { PressableScale } from '@/components/motion/PressableScale';
@@ -172,9 +172,7 @@ export function ReportsScreen({ navigation }: Props) {
       icon="bar-chart-outline"
       onBack={navigation.canGoBack() ? navigation.goBack : undefined}
       right={
-        <PressableScale onPress={() => exportReport()} accessibilityRole="button" accessibilityLabel="Download full report PDF" style={styles.headerBtn}>
-          <Ionicons name={exporting ? 'hourglass-outline' : 'download-outline'} size={18} color={theme.colors.onPrimary} />
-        </PressableScale>
+        <HeaderButton icon={exporting ? 'hourglass-outline' : 'download-outline'} label="Download full report PDF" onPress={() => exportReport()} />
       }
     />
   );
@@ -416,7 +414,6 @@ function makeStyles(theme: Theme) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: theme.colors.background },
     content: { padding: 16, paddingBottom: 60, width: '100%', maxWidth: 960, alignSelf: 'center' },
-    headerBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)' },
     empty: { color: theme.colors.textFaint, textAlign: 'center', paddingVertical: 12 },
     foot: { color: theme.colors.textMuted, fontSize: 12, marginTop: 4 },
     custRow: { paddingVertical: 8 },

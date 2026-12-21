@@ -10,6 +10,7 @@ import { DocumentsScreen } from '@/screens/documents/DocumentsScreen';
 import { ChangePasswordScreen } from '@/screens/settings/ChangePasswordScreen';
 
 import type { AppStackParamList } from '@/navigation/types';
+import { StackHeader } from '@/components/graphics/HeroHeader';
 
 import {
   createNativeStackNavigator,
@@ -65,6 +66,8 @@ export function EmployeeNavigator() {
       initialRouteName="EmployeeDashboard"
       screenOptions={{
         headerShown: false,
+        header: props => <StackHeader {...props} />,
+
         animation:
           'slide_from_right',
         contentStyle: {
@@ -109,6 +112,7 @@ export function EmployeeNavigator() {
         component={
           ProfileScreen
         }
+        options={{ headerShown: false }}
       />
 
       {/* ======================================================

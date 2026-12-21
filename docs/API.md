@@ -55,6 +55,15 @@ Password policy: 8–128 characters, at least one uppercase letter and one numbe
 | GET | `/platform/companies/:id`, `/platform/companies/:id/activity` | one company; its work log |
 | GET | `/platform/people` | `companyId, role, search, page, pageSize` |
 
+| GET POST PATCH | `/platform/plans`, `/platform/plans/:id` | plans |
+| GET PUT | `/platform/access` | all switches; `{ companyIds, module, state: plan\|on\|off }` |
+| GET PUT | `/platform/companies/:id/access`, `.../roles`, `.../subscription`, `.../status` | one company's features, role limits, plan, pause |
+| GET POST | `/platform/invoices`, `.../:id/pay`, `.../:id/void` | plan invoices |
+| GET POST | `/platform/requests`, `.../:id/decide` | requests from companies |
+| GET | `/platform/revenue`, `/platform/log` | plan income; what master admins changed |
+
+A company reads its own plan with `GET /subscription` and asks with `POST /subscription/requests` (Owner, Admin). `GET /auth/me` returns `access.modules`. A switched-off feature answers 403 with `details.module`.
+
 Company tokens are refused here and master admin tokens are refused everywhere else (401).
 
 ## Company & branding (`/company`)

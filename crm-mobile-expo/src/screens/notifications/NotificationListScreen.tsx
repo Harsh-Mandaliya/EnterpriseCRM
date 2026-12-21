@@ -8,7 +8,7 @@ import { getAttention, type AttentionItem } from '@/api/insights.api';
 import { listNotifications, markAllNotificationsRead, markNotificationRead } from '@/api/notifications.api';
 import { ScreenState } from '@/components/common/ScreenState';
 import { SegmentedControl } from '@/components/common/SegmentedControl';
-import { HeroHeader } from '@/components/graphics/HeroHeader';
+import { HeaderButton, HeroHeader } from '@/components/graphics/HeroHeader';
 import { FadeInView } from '@/components/motion/FadeInView';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { SkeletonCard } from '@/components/motion/Skeleton';
@@ -178,10 +178,7 @@ export function NotificationListScreen({ navigation }: Props) {
       onBack={navigation.canGoBack() ? navigation.goBack : undefined}
       right={
         view === 'inbox' && unreadCount > 0 ? (
-          <PressableScale onPress={markAll} accessibilityRole="button" accessibilityLabel="Mark all as read" style={styles.markAll}>
-            <Ionicons name="checkmark-done" size={16} color={theme.colors.onPrimary} />
-            <Text style={[styles.markAllText, { color: theme.colors.onPrimary }]}>Mark all read</Text>
-          </PressableScale>
+          <HeaderButton icon="checkmark-done" label="Mark all as read" text="Mark all read" onPress={markAll} />
         ) : undefined
       }
     />
@@ -378,7 +375,5 @@ function makeStyles(theme: Theme) {
     whyLabel: { color: theme.colors.primary, fontSize: 12, fontWeight: '800' },
     why: { color: theme.colors.textSecondary, fontSize: 12.5, lineHeight: 18, marginTop: 6, backgroundColor: theme.colors.surfaceAlt, borderRadius: 10, padding: 10 },
     dot: { width: 9, height: 9, borderRadius: 5, marginTop: 6 },
-    markAll: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
-    markAllText: { fontSize: 12, fontWeight: '800' },
   });
 }

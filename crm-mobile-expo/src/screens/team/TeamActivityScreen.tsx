@@ -27,6 +27,7 @@ import { usePdfCompany } from '@/hooks/usePdfCompany';
 import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
 import type { AppStackParamList } from '@/navigation/types';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
+import { useModules } from '@/utils/modules';
 import type { Theme } from '@/theme/types';
 import { exportPdf, reportHtml } from '@/utils/pdf';
 
@@ -82,7 +83,9 @@ export function TeamActivityScreen({ navigation, route }: Props) {
   const role = useAppSelector(state => state.auth.user?.role);
   const company = usePdfCompany();
 
-  const [tab, setTab] = useState<Tab>(target ? 'feed' : 'people');
+  // Figures per person are part of the reports feature; the log itself is not.
+  const figures = useModules()('reports');
+  const [tab, setTab] = useState<Tab>(target || !figures ? 'feed' : 'people');
   const [days, setDays] = useState<'7' | '30' | '90'>('30');
   const [kind, setKind] = useState<Kind>('all');
   const [person, setPerson] = useState<string | null>(null);
@@ -98,7 +101,7 @@ export function TeamActivityScreen({ navigation, route }: Props) {
         setFeed(await getWorkLog({ targetType: target.targetType, targetId: target.targetId, limit: 200 }));
       } else {
         const [p, f] = await Promise.all([
-          getTeamPerformance(Number(days)),
+          figures ? getTeamPerformance(Number(days)) : null,
           getWorkLog({ days: Number(days), userId: person ?? undefined, limit: 300 }),
         ]);
         setPerf(p);
@@ -108,7 +111,7 @@ export function TeamActivityScreen({ navigation, route }: Props) {
     } catch {
       setError('Could not load team activity.');
     }
-  }, [days, person, target]);
+  }, [days, figures, person, target]);
 
   useEffect(() => {
     load();
@@ -193,7 +196,7 @@ export function TeamActivityScreen({ navigation, route }: Props) {
     />
   );
 
-  const loading = target ? !feed : !perf || !feed;
+  const loading = !feed || (!target && figures && !perf);
   if (loading) {
     return (
       <View style={styles.screen}>
@@ -223,6 +226,7 @@ export function TeamActivityScreen({ navigation, route }: Props) {
         {!target ? (
           <>
             <View style={styles.controls}>
+              {figures ? (
               <SegmentedControl<Tab>
                 options={[
                   { value: 'people', label: 'People' },
@@ -232,6 +236,7 @@ export function TeamActivityScreen({ navigation, route }: Props) {
                 onChange={setTab}
                 accessibilityLabel="View"
               />
+              ) : null}
               <SegmentedControl<'7' | '30' | '90'> options={[...PERIODS]} value={days} onChange={setDays} accessibilityLabel="Period" />
             </View>
             {perf ? (

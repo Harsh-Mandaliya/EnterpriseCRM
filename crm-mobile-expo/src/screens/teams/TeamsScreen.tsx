@@ -8,6 +8,7 @@ import * as teamsApi from '@/api/teams.api';
 import type { TeamInput } from '@/api/teams.api';
 import { listUsers } from '@/api/users.api';
 import { Button } from '@/components/common/Button';
+import { ResponsiveGrid } from '@/components/common/ResponsiveGrid';
 import { ScreenState } from '@/components/common/ScreenState';
 import { useAppSelector } from '@/hooks/useRedux';
 import { TeamForm } from '@/screens/teams/components/TeamForm';
@@ -104,8 +105,8 @@ export function TeamsScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.intro}>
-          Managers see records owned by the members of the teams they lead. A manager who leads no team sees the
-          whole company.
+          Managers see records owned by the members of the teams they lead. A manager who leads no team sees
+          only their own records.
         </Text>
 
         {loadError ? <Text style={styles.error}>{loadError}</Text> : null}
@@ -135,6 +136,7 @@ export function TeamsScreen() {
           />
         ) : null}
 
+        <ResponsiveGrid gap={14}>
         {teams.map(team => (
           <View key={team.id} style={styles.card}>
             <View style={styles.cardHeader}>
@@ -162,6 +164,7 @@ export function TeamsScreen() {
             ) : null}
           </View>
         ))}
+        </ResponsiveGrid>
       </ScrollView>
     </SafeAreaView>
   );
@@ -170,7 +173,7 @@ export function TeamsScreen() {
 function makeStyles(theme: Theme) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: theme.colors.background },
-    content: { padding: theme.spacing.md, paddingBottom: theme.spacing.xl * 2, width: '100%', maxWidth: 720, alignSelf: 'center' },
+    content: { padding: theme.spacing.md, paddingBottom: theme.spacing.xl * 2, width: '100%', maxWidth: 1200, alignSelf: 'center' },
     intro: { color: theme.colors.textMuted, fontSize: 13, lineHeight: 18, marginBottom: theme.spacing.md },
     newButton: { marginBottom: theme.spacing.md },
     card: {

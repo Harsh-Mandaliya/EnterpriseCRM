@@ -10,9 +10,8 @@ import { ActionButton, Kpi, KpiRow } from '@/components/common/Panel';
 import { ResponsiveGrid } from '@/components/common/ResponsiveGrid';
 import { ScreenState } from '@/components/common/ScreenState';
 import { SegmentedControl } from '@/components/common/SegmentedControl';
-import { HeroHeader } from '@/components/graphics/HeroHeader';
+import { HeaderButton, HeroHeader } from '@/components/graphics/HeroHeader';
 import { formatCompactCurrency } from '@/components/motion/AnimatedNumber';
-import { PressableScale } from '@/components/motion/PressableScale';
 import { SkeletonCard } from '@/components/motion/Skeleton';
 import { usePdfCompany } from '@/hooks/usePdfCompany';
 import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
@@ -112,10 +111,7 @@ export function QuotationsScreen({ navigation, route }: Props) {
       icon="document-text-outline"
       onBack={navigation.canGoBack() ? navigation.goBack : undefined}
       right={
-        <PressableScale onPress={() => navigation.navigate('InvoiceList')} accessibilityRole="button" accessibilityLabel="Open invoices" style={styles.headerBtn}>
-          <Ionicons name="receipt-outline" size={16} color={theme.colors.onPrimary} />
-          <Text style={[styles.headerBtnText, { color: theme.colors.onPrimary }]}>Invoices</Text>
-        </PressableScale>
+        <HeaderButton icon="receipt-outline" label="Open invoices" text="Invoices" onPress={() => navigation.navigate('InvoiceList')} />
       }
     />
   );
@@ -216,8 +212,6 @@ function makeStyles(theme: Theme) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: theme.colors.background },
     content: { padding: 16, paddingBottom: 110, width: '100%', alignSelf: 'center' },
-    headerBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.18)' },
-    headerBtnText: { fontSize: 12, fontWeight: '800' },
     card: { backgroundColor: theme.colors.surface, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, borderLeftWidth: 4, padding: 14 },
     cardHead: { flexDirection: 'row', gap: 10, marginBottom: 6 },
     number: { color: theme.colors.text, fontSize: 15, fontWeight: '800' },

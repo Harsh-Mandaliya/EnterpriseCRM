@@ -11,7 +11,7 @@ import { DonutChart } from '@/components/charts/DonutChart';
 import { Kpi, KpiRow, MeterRow, Panel, type IconName } from '@/components/common/Panel';
 import { ResponsiveGrid } from '@/components/common/ResponsiveGrid';
 import { ScreenState } from '@/components/common/ScreenState';
-import { HeroHeader } from '@/components/graphics/HeroHeader';
+import { HeaderButton, HeroHeader } from '@/components/graphics/HeroHeader';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { SkeletonCard } from '@/components/motion/Skeleton';
 import { usePdfCompany } from '@/hooks/usePdfCompany';
@@ -197,12 +197,8 @@ export function EmployeeDashboardScreen({ navigation }: Props) {
       icon="briefcase-outline"
       right={
         <View style={styles.headerBtns}>
-          <PressableScale onPress={downloadReport} disabled={exporting} accessibilityRole="button" accessibilityLabel="Download my work report as PDF" style={styles.headerBtn}>
-            <Ionicons name={exporting ? 'hourglass-outline' : 'download-outline'} size={18} color={theme.colors.onPrimary} />
-          </PressableScale>
-          <PressableScale onPress={() => navigation.navigate('Profile')} accessibilityRole="button" accessibilityLabel="My profile" style={styles.headerBtn}>
-            <Ionicons name="person-outline" size={18} color={theme.colors.onPrimary} />
-          </PressableScale>
+          <HeaderButton icon={exporting ? 'hourglass-outline' : 'download-outline'} label="Download my work report as PDF" disabled={exporting} onPress={downloadReport} />
+          <HeaderButton icon="person-outline" label="My profile" onPress={() => navigation.navigate('Profile')} />
         </View>
       }
     />
@@ -374,7 +370,6 @@ function makeStyles(theme: Theme) {
     dateBox: { width: 40, height: 42, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.primaryLight },
     dateDay: { color: theme.colors.primary, fontSize: 15, fontWeight: '800', lineHeight: 17 },
     dateMonth: { color: theme.colors.primary, fontSize: 10, fontWeight: '700' },
-    headerBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)' },
     empty: { color: theme.colors.textMuted, fontSize: 13, paddingVertical: 8 },
     note: { color: theme.colors.textMuted, fontSize: 12 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border },

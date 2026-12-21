@@ -9,6 +9,7 @@ import { PickerField } from '@/components/form/fields';
 import { formatCompactCurrency } from '@/components/motion/AnimatedNumber';
 import { PressableScale } from '@/components/motion/PressableScale';
 import type { PlatformStackParamList } from '@/navigation/PlatformNavigator';
+import { PlanBadge } from '@/screens/platform/PlanParts';
 import { Chips, dateOf, MoreButton, PlatformPage, ROLE_META, ROLE_ORDER, SearchBox, useDebounced, usePagedList } from '@/screens/platform/PlatformKit';
 import { useThemedStyles } from '@/theme/ThemeProvider';
 import type { Theme } from '@/theme/types';
@@ -68,12 +69,15 @@ function CompanyCard({ company: c, onPress }: { company: PlatformCompanyRow; onP
   const styles = useThemedStyles(makeStyles);
   return (
     <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={`Open ${c.name}`} style={styles.card}>
-      <Text style={styles.name}>{c.name}</Text>
+      <View style={styles.top}>
+        <Text style={[styles.name, { flex: 1 }]}>{c.name}</Text>
+        <PlanBadge state={c.subscription} />
+      </View>
       <Text style={styles.meta}>{`${c.code} · ${placeOf(c) ?? 'No location yet'}`}</Text>
       <Text style={styles.meta}>{`Owner: ${c.owner?.name ?? '—'} · joined ${dateOf(c.createdAt)}`}</Text>
       <View style={styles.numbers}>
-        <Figure label="Received" value={formatCompactCurrency(c.revenue, c.currency)} />
-        <Figure label="Billed" value={formatCompactCurrency(c.invoiced, c.currency)} />
+        <Figure label="Their sales" value={formatCompactCurrency(c.revenue, c.currency)} />
+        <Figure label="They billed" value={formatCompactCurrency(c.invoiced, c.currency)} />
         <Figure label="Staff" value={String(c.staff.total)} />
       </View>
       <View style={styles.roles}>
@@ -101,6 +105,7 @@ function Figure({ label, value }: { label: string; value: string }) {
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     card: { backgroundColor: theme.colors.surface, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, padding: 16, marginBottom: 14 },
+    top: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
     name: { color: theme.colors.text, fontSize: 16, fontWeight: '800' },
     meta: { color: theme.colors.textMuted, fontSize: 13, marginTop: 3, lineHeight: 18 },
     numbers: { flexDirection: 'row', gap: 10, marginTop: 13 },

@@ -15,6 +15,7 @@ import { ActivityPanel, AttentionPanel, DashboardPage, PipelinePanel, SectionTit
 import { RoleWorkspace } from '@/screens/dashboard/RoleWorkspace';
 import { summarizeStages } from '@/screens/pipeline/pipelineMath';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
+import { useModules } from '@/utils/modules';
 import type { Theme } from '@/theme/types';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'ManagerDashboard'>;
@@ -49,6 +50,7 @@ async function loadManager() {
  * figure is the manager's own work plus their team's (server scope).
  */
 export function ManagerDashboardScreen({ navigation }: Props) {
+  const has = useModules();
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
   const meId = useAppSelector(state => state.auth.user?.id);
@@ -60,52 +62,68 @@ export function ManagerDashboardScreen({ navigation }: Props) {
         const total = targets?.total;
         return (
           <>
-            <TodayCard
-              icon="flag-outline"
-              label="Team this month"
-              value={`${formatCompactCurrency(total?.achieved ?? 0)} won`}
-              meta={total?.target ? `${total.percent}% of the ${formatCompactCurrency(total.target)} target · ${pending.length} approval(s) waiting` : `No team target set yet · ${pending.length} approval(s) waiting`}
-              progress={total?.target ? total.percent : null}
-              onPress={() => navigation.navigate('Targets')}
-            />
+            {has('targets') ? (
+              <TodayCard
+                icon="flag-outline"
+                label="Team this month"
+                value={`${formatCompactCurrency(total?.achieved ?? 0)} won`}
+                meta={total?.target ? `${total.percent}% of the ${formatCompactCurrency(total.target)} target · ${pending.length} approval(s) waiting` : `No team target set yet · ${pending.length} approval(s) waiting`}
+                progress={total?.target ? total.percent : null}
+                onPress={() => navigation.navigate('Targets')}
+              />
+            ) : null}
 
             <SectionTitle>Team overview</SectionTitle>
             <KpiRow>
-              <Kpi label="Team leads" value={summary.teamLeads} icon="person-add-outline" color={theme.colors.info} />
-              <Kpi label="Open pipeline" value={summary.pipelineRevenue} money icon="git-branch-outline" color={theme.colors.primary} hint={`${summary.openDeals} open deal(s)`} />
-              <Kpi label="Won (all time)" value={summary.totalWonRevenue} money icon="trophy-outline" color={theme.colors.success} hint={`${summary.wonDeals} deal(s)`} />
+              {has('leads') ? (
+                <Kpi label="Team leads" value={summary.teamLeads} icon="person-add-outline" color={theme.colors.info} />
+              ) : null}
+              {has('deals') ? (
+                <Kpi label="Open pipeline" value={summary.pipelineRevenue} money icon="git-branch-outline" color={theme.colors.primary} hint={`${summary.openDeals} open deal(s)`} />
+              ) : null}
+              {has('deals') ? (
+                <Kpi label="Won (all time)" value={summary.totalWonRevenue} money icon="trophy-outline" color={theme.colors.success} hint={`${summary.wonDeals} deal(s)`} />
+              ) : null}
               <Kpi label="Pending tasks" value={summary.pendingTasks} icon="checkbox-outline" color={summary.pendingTasks ? theme.colors.warning : theme.colors.textMuted} hint={`${summary.todaysActivities} logged today`} />
             </KpiRow>
 
             <SectionTitle>Sales</SectionTitle>
             <ResponsiveGrid>
-              <TargetsPanel rows={targets?.rows ?? []} title="Team targets" onMore={() => navigation.navigate('Targets')} />
-              <PipelinePanel stages={stages} title="Team pipeline by stage" onMore={() => navigation.navigate('Pipeline')} />
+              {has('targets') ? (
+                <TargetsPanel rows={targets?.rows ?? []} title="Team targets" onMore={() => navigation.navigate('Targets')} />
+              ) : null}
+              {has('deals') ? (
+                <PipelinePanel stages={stages} title="Team pipeline by stage" onMore={() => navigation.navigate('Pipeline')} />
+              ) : null}
             </ResponsiveGrid>
 
             <SectionTitle>People</SectionTitle>
             <ResponsiveGrid>
-              <Panel
-                title="Who is in today"
-                icon="finger-print-outline"
-                subtitle={attendance ? `${attendance.summary.present} in · ${attendance.summary.leave} on leave · ${attendance.summary.absent} not in` : 'Attendance'}
-                action={{ label: pending.length ? `Approvals (${pending.length})` : 'Attendance', onPress: () => navigation.navigate('Attendance', { tab: pending.length ? 'approvals' : 'team' }) }}
-              >
-                {(attendance?.members ?? []).map(m => {
-                  const tone = m.status === 'PRESENT' ? theme.colors.success : m.status === 'HALF_DAY' ? theme.colors.warning : m.status === 'LEAVE' ? theme.colors.info : theme.colors.danger;
-                  const label = m.status === 'PRESENT' ? 'In' : m.status === 'HALF_DAY' ? 'Half day' : m.status === 'LEAVE' ? 'On leave' : 'Not in';
-                  return (
-                    <View key={m.userId} style={styles.row}>
-                      <View style={[styles.dot, { backgroundColor: tone }]} />
-                      <Text style={styles.rowTitle} numberOfLines={1}>
-                        {m.name}
-                      </Text>
-                      <Text style={[styles.tag, { color: tone, backgroundColor: `${tone}1F` }]}>{label}</Text>
-                    </View>
-                  );
-                })}
-              </Panel>
-              <TeamPanel team={team} onMore={() => navigation.navigate('TeamActivity')} />
+              {has('attendance') ? (
+                <Panel
+                  title="Who is in today"
+                  icon="finger-print-outline"
+                  subtitle={attendance ? `${attendance.summary.present} in · ${attendance.summary.leave} on leave · ${attendance.summary.absent} not in` : 'Attendance'}
+                  action={{ label: pending.length ? `Approvals (${pending.length})` : 'Attendance', onPress: () => navigation.navigate('Attendance', { tab: pending.length ? 'approvals' : 'team' }) }}
+                >
+                  {(attendance?.members ?? []).map(m => {
+                    const tone = m.status === 'PRESENT' ? theme.colors.success : m.status === 'HALF_DAY' ? theme.colors.warning : m.status === 'LEAVE' ? theme.colors.info : theme.colors.danger;
+                    const label = m.status === 'PRESENT' ? 'In' : m.status === 'HALF_DAY' ? 'Half day' : m.status === 'LEAVE' ? 'On leave' : 'Not in';
+                    return (
+                      <View key={m.userId} style={styles.row}>
+                        <View style={[styles.dot, { backgroundColor: tone }]} />
+                        <Text style={styles.rowTitle} numberOfLines={1}>
+                          {m.name}
+                        </Text>
+                        <Text style={[styles.tag, { color: tone, backgroundColor: `${tone}1F` }]}>{label}</Text>
+                      </View>
+                    );
+                  })}
+                </Panel>
+              ) : null}
+              {has('reports') ? (
+                <TeamPanel team={team} onMore={() => navigation.navigate('TeamActivity')} />
+              ) : null}
               <AttentionPanel items={attention} onMore={() => navigation.navigate('NotificationList')} />
               <ActivityPanel work={work} title="Team activity" onMore={() => navigation.navigate('TeamActivity')} />
             </ResponsiveGrid>

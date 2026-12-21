@@ -108,5 +108,7 @@ export type AppStackParamList = {
   Targets: undefined;
   Documents: undefined;
   RolesPermissions: undefined;
+  /** v1.8 — Owner, Admin */
+  PlanBilling: undefined;
   ChangePassword: undefined;
 };
